@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
-import {scenarioSchema,project,respond,transition,validateScore,validateCurriculum,growth,applyCommand,type EvidenceAttempt,type State} from "../src/core/engine.js";
+import {scenarioSchema,project,respond,transition,validateScore,validateEvaluation,validateCurriculum,growth,applyCommand,type EvidenceAttempt,type State} from "../src/core/engine.js";
 const pack=JSON.parse(readFileSync("content/curriculum/seven-day.json","utf8"));
 const scenes=pack.scenarios.map((s:unknown)=>scenarioSchema.parse(s)) as ReturnType<typeof scenarioSchema.parse>[];
 const s=scenes.find(x=>x.id==="d2-practice")!;
@@ -28,3 +28,7 @@ it("SC09 disclosure does not reveal unrequested facts",()=>{const x=respond(s,0,
 
 it("SC02 SC03 SC04 reject broken curriculum graph",()=>{expect(validateCurriculum(pack).scenarios.length).toBe(23);for(const mutate of [(p:any)=>p.days[0].assessment_refs[0].id="missing",(p:any)=>p.units[0].retry_ref=p.units[0].practice_ref,(p:any)=>p.scenarios[1].id=p.scenarios[0].id,(p:any)=>p.days[1].day=7]){const p=structuredClone(pack);mutate(p);expect(()=>validateCurriculum(p)).toThrow();}});
 it("C10 TU07 skip remains distinct from exit",()=>{const s:State={phase:"TRANSFER",revision:0};expect(transition(s,"skip",0).phase).toBe("SKIPPED");expect(transition(s,"exit",0).phase).toBe("EXITED");});
+
+it("evaluation rejects missing, fabricated or unknown evidence and scores",()=>{const e={scores:{S1:"2",S2:"NA",S3:"NA",S4:"NA"},evidence:{S1:"何时完成"},safetyFlags:[]};expect(validateEvaluation(s,e,["何时完成"]).pass).toBe(true);expect(()=>validateEvaluation(s,e,["其他回答"])).toThrow();expect(()=>validateEvaluation(s,{...e,scores:{S1:"2"}},["何时完成"])).toThrow();expect(()=>validateEvaluation(s,{...e,scores:{...e.scores,S1:"NA"}},[])).toThrow();expect(()=>validateEvaluation(s,{...e,safetyFlags:["unknown"]},["何时完成"])).toThrow();});
+it("C09 safety veto and C11 uncertainty",()=>{const e={scores:{S1:"2",S2:"NA",S3:"NA",S4:"NA"},evidence:{S1:"何时完成"},safetyFlags:["threat"]};expect(validateEvaluation(s,e,["何时完成"]).pass).toBe(false);expect(validateEvaluation(s,{...e,scores:{...e.scores,S1:"U"},safetyFlags:[]},[]).pass).toBe(false);});
+it("invalid transitions and NPC moves fail closed",()=>{const a:State={phase:"READY",revision:0};expect(()=>transition(a,"resume",0)).toThrow();expect(()=>transition(transition(a,"pause",0),"advance",1)).toThrow();expect(()=>respond(s,-1,"clarify","disclose_fact",["scope"])).toThrow();expect(()=>respond(s,0,"clarify","repeat")).toThrow();});
