@@ -67,3 +67,11 @@ export function validateCurriculum(raw:unknown){
  for(const [i,d] of p.days.entries()){if(d.day!==i+1)throw Error("day order");if(i===0||i===6){if(d.unit_ref||d.assessment_refs?.length!==4)throw Error("assessment shape");const skills=new Set(d.assessment_refs.map(r=>use(r,i===0?"baseline":"transfer").evaluation.opportunities[0]));if(skills.size!==4)throw Error("assessment coverage");}else{const u=d.unit_ref&&units.get(d.unit_ref.id);if(!u||u.version!==d.unit_ref?.version||d.assessment_refs||seen.has(u.id))throw Error("unit reference");seen.add(u.id);use(u.practice_ref,"practice",u.primary_skill);use(u.retry_ref,"retry",u.primary_skill);use(u.transfer_ref,"transfer",u.primary_skill);}}
  if(used.size!==23)throw Error("unused scenario");return p;
 }
+
+export const safetyFlagSchema=z.enum(["threat","humiliation","coercion","dangerous_escalation"]);
+export function validateEvaluation(s:Scenario,raw:unknown,turns:string[]){
+ const e=z.object({scores:z.record(z.string(),scoreSchema),evidence:z.record(z.string(),z.string()),safetyFlags:z.array(safetyFlagSchema)}).parse(raw);
+ const keys=Object.keys(e.scores);if(keys.length!==4||keys.some(k=>!skill.safeParse(k).success))throw Error("incomplete scores");
+ for(const k of skill.options){const value=e.scores[k];if(s.evaluation.opportunities.includes(k)&&value==="NA")throw Error("opportunity requires assessment or U");validateScore(s,k,value,e.evidence[k]??"",turns);}
+ return {...e,pass:e.safetyFlags.length===0&&s.evaluation.opportunities.every(k=>e.scores[k]==="2")};
+}
