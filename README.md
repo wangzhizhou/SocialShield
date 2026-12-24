@@ -17,3 +17,9 @@ Phase 0：产品定义与科学研究。所有训练周期、能力模型和游�
 - [安全与伦理](docs/safety.md)
 
 首版拟采用单人网页互动游戏。技术栈未冻结，许可证待项目所有者决定。
+
+## 参与共创
+欢迎分享真实困境、应对经验、游戏建议与开发想法：[提交 Issue](https://github.com/wangzhizhou/SocialShield/issues/new/choose) · [贡献指南](CONTRIBUTING.md)。请匿名化真实经历。
+
+## 许可
+代码 MIT，原创训练内容及文档 CC BY-SA 4.0，详见 [许可范围](LICENSING.md)。
