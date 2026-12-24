@@ -14,5 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts
+      - run: npm audit --json
+        continue-on-error: true
       - run: npm run typecheck
       - run: npm test
