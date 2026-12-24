@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
-import {scenarioSchema,project,respond,transition,validateScore,growth,applyCommand,type EvidenceAttempt,type State} from "../src/core/engine.js";
+import {scenarioSchema,project,respond,transition,validateScore,validateCurriculum,growth,applyCommand,type EvidenceAttempt,type State} from "../src/core/engine.js";
 const pack=JSON.parse(readFileSync("content/curriculum/seven-day.json","utf8"));
 const scenes=pack.scenarios.map((s:unknown)=>scenarioSchema.parse(s)) as ReturnType<typeof scenarioSchema.parse>[];
 const s=scenes.find(x=>x.id==="d2-practice")!;
@@ -25,3 +25,6 @@ it("TU10 SC13 duplicate command does not advance twice",()=>{const s:State={phas
 it("TU12 GD09 growth requires distinct independent evidence",()=>{const a:EvidenceAttempt={id:"1",scenarioId:"x",skill:"S1",score:"2",phase:"transfer",mode:"free_text",hintUsed:false,status:"submitted",safetyFlags:[],first:true};expect(growth([a,a],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y"}],"S1").status).toBe("initial_independent");expect(growth([a,{...a,id:"2",scenarioId:"y",hintUsed:true}],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y",mode:"fixed_branch"}],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y",safetyFlags:["threat"]}],"S1").status).toBe("insufficient_evidence");});
 
 it("SC09 disclosure does not reveal unrequested facts",()=>{const x=respond(s,0,"clarify","disclose_fact",["deadline"]);expect(x.text).toBe("今天17点前");expect(x.text).not.toContain("会议纪要");expect(()=>respond(s,0,"accept","disclose_fact",["deadline"])).toThrow();});
+
+it("SC02 SC03 SC04 reject broken curriculum graph",()=>{expect(validateCurriculum(pack).scenarios.length).toBe(23);for(const mutate of [(p:any)=>p.days[0].assessment_refs[0].id="missing",(p:any)=>p.units[0].retry_ref=p.units[0].practice_ref,(p:any)=>p.scenarios[1].id=p.scenarios[0].id,(p:any)=>p.days[1].day=7]){const p=structuredClone(pack);mutate(p);expect(()=>validateCurriculum(p)).toThrow();}});
+it("C10 TU07 skip remains distinct from exit",()=>{const s:State={phase:"TRANSFER",revision:0};expect(transition(s,"skip",0).phase).toBe("SKIPPED");expect(transition(s,"exit",0).phase).toBe("EXITED");});
