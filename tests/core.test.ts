@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
-import {scenarioSchema,project,respond,transition,validateScore,type State} from "../src/core/engine.js";
+import {scenarioSchema,project,respond,transition,validateScore,growth,applyCommand,type EvidenceAttempt,type State} from "../src/core/engine.js";
 const pack=JSON.parse(readFileSync("content/curriculum/seven-day.json","utf8"));
 const scenes=pack.scenarios.map((s:unknown)=>scenarioSchema.parse(s)) as ReturnType<typeof scenarioSchema.parse>[];
 const s=scenes.find(x=>x.id==="d2-practice")!;
@@ -19,3 +19,7 @@ describe("P0-A",()=>{
  it("SC06 SC07 score validation",()=>{expect(validateScore(s,"S2","NA","",[])).toBe("NA");expect(validateScore(s,"S1","U","",[])).toBe("U");expect(()=>validateScore(s,"S2","2","a",["a"])).toThrow();expect(()=>validateScore(s,"S1","2","fake",["actual"])).toThrow();});
  it("S4 no followups",()=>{for(const x of scenes.filter(x=>x.evaluation.opportunities.includes("S4")))expect(respond(x,0,"clarify","repeat").ended).toBe(true);});
 });
+
+it("TU01 full training phase sequence",()=>{let s:State={phase:"READY",revision:0};for(let i=0;i<8;i++)s=transition(s,"advance",s.revision);expect(s.phase).toBe("COMPLETED");});
+it("TU10 SC13 duplicate command does not advance twice",()=>{const s:State={phase:"READY",revision:0};const a=applyCommand(s,{},"a","advance",0);const b=applyCommand(a.state,a.history,"a","advance",0);expect(b.state.revision).toBe(1);expect(()=>applyCommand(a.state,a.history,"a","skip",0)).toThrow();});
+it("TU12 GD09 growth requires distinct independent evidence",()=>{const a:EvidenceAttempt={id:"1",scenarioId:"x",skill:"S1",score:"2",phase:"transfer",mode:"free_text",hintUsed:false,status:"submitted",safetyFlags:[],first:true};expect(growth([a,a],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y"}],"S1").status).toBe("initial_independent");expect(growth([a,{...a,id:"2",scenarioId:"y",hintUsed:true}],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y",mode:"fixed_branch"}],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y",safetyFlags:["threat"]}],"S1").status).toBe("insufficient_evidence");});
