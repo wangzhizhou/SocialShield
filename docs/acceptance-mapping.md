@@ -13,9 +13,9 @@ Evidence: [run 51623095698](https://github.com/wangzhizhou/SocialShield/actions/
 | C07 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
 | C08 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
 | C09 | partial | Safety veto tested; semantic classification later | P0-A core portion; integration later |
-| C10 | pending CI | Skip state and excluded evidence | P0-A core portion; integration later |
+| C10 | core pass | Skip state and excluded evidence | P0-A core portion; integration later |
 | C11 | partial | U not pass; review queue later | P0-A core portion; integration later |
-| C12 | pending CI | Hinted retry excluded; immutable attempt storage later | P0-A core portion; integration later |
+| C12 | core pass | Hinted retry excluded; immutable attempt storage later | P0-A core portion; integration later |
 | TU01 | Partial; prior assertion passed | phase sequence only | P0-B–E / semantic review |
 | TU02 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
 | TU03 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
@@ -25,24 +25,24 @@ Evidence: [run 51623095698](https://github.com/wangzhizhou/SocialShield/actions/
 | TU07 | Partial; new test unverified | skip/exit distinction only | P0-B–E / semantic review |
 | TU08 | pass | Pause/resume | P0-A core portion; integration later |
 | TU09 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
-| TU10 | pending CI | Replay and conflict; persistent atomicity later | P0-A core portion; integration later |
+| TU10 | core pass | Replay and conflict; persistent atomicity later | P0-A core portion; integration later |
 | TU11 | partial | U excluded; review workflow later | P0-A core portion; integration later |
-| TU12 | pending CI | No evidence means no mastery | P0-A core portion; integration later |
+| TU12 | core pass | No evidence means no mastery | P0-A core portion; integration later |
 | TU13 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
-| TU14 | pending CI | Fixed branch excluded | P0-A core portion; integration later |
-| SC01 | BLOCKER | Schema strips safety, rubric version, NPC goal; required fields not enforced | P0-A core portion; integration later |
+| TU14 | core pass | Fixed branch excluded | P0-A core portion; integration later |
+| SC01 | core pass | Full scenario/unit roundtrip and missing-field rejection | P0-A core portion; integration later |
 | SC02 | pass | Unique IDs in version 3 pack | P0-A core portion; integration later |
-| SC03 | pending CI | Missing and mismatched reference | P0-A core portion; integration later |
+| SC03 | core pass | Missing and mismatched reference | P0-A core portion; integration later |
 | SC04 | pass | Distinct purpose references | P0-A core portion; integration later |
-| SC05 | pending CI | Missing anchor rejected | P0-A core portion; integration later |
+| SC05 | core pass | Missing anchor rejected | P0-A core portion; integration later |
 | SC06 | pass | No opportunity NA | P0-A core portion; integration later |
 | SC07 | pass | U accepted | P0-A core portion; integration later |
 | SC08 | pass | Round limit; server ownership later | P0-A core portion; integration later |
 | SC09 | pass | Authored fact disclosure | P0-A core portion; integration later |
-| SC10 | pending CI | Exit from active phases; external risk integration later | P0-A core portion; integration later |
-| SC11 | pending CI | Projection allowlist; HTTP isolation later | P0-A core portion; integration later |
-| SC12 | pending CI | Hint/fixed branch excluded | P0-A core portion; integration later |
-| SC13 | pending CI | Replay after subsequent command | P0-A core portion; integration later |
+| SC10 | core pass | Exit from active phases; external risk integration later | P0-A core portion; integration later |
+| SC11 | core pass | Projection allowlist; HTTP isolation later | P0-A core portion; integration later |
+| SC12 | core pass | Hint/fixed branch excluded | P0-A core portion; integration later |
+| SC13 | core pass | Replay after subsequent command | P0-A core portion; integration later |
 | SC14 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
 | GD01 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
 | GD02 | Pending | Requires implementation/integration or semantic review | P0-B–E / semantic review |
@@ -62,3 +62,5 @@ Run 51623402453 on 17c80bf: 14 tests and typecheck passed; audit failed (3 packa
 P0-A gate: committed npm-generated lockfile, clean npm ci, blocking audit, typecheck and all core tests pass on same head; core portions of listed cases must have explicit assertions. Remaining end-to-end UI, persistence, AI semantic evaluation and human review are not claimed. No P0-B until gate evidence is complete.
 
 Latest verified baseline: 112bc04, CI 51623691263, 17/17 and zero vulnerabilities. See [P0-A acceptance report](p0-a-acceptance-report.md) for blockers and new unverified assertions.
+
+Final evidence: b510d27 / CI 51630223197, 25/25, typecheck, npm ci, zero vulnerabilities. A-01/A-02/A-03 closed for core scope. Partial rows remain open for semantic/integration validation. P0-A accepted, not full 52-case acceptance.
