@@ -18,3 +18,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm audit --audit-level=moderate
+      - name: Day 2 HTTP and browser smoke
+        run: |
+          npm run dev:day2 > /tmp/day2.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/day2.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8787/ >/dev/null
+          npx --yes --package=@playwright/test playwright --version
+          npx --yes --package=@playwright/test playwright install chromium
+          npx --yes --package=@playwright/test -c 'NODE_PATH="$(dirname "$(dirname "$(command -v playwright)")")" node tests/day2-browser.cjs'
