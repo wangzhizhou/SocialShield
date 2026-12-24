@@ -1,58 +1,60 @@
 # Acceptance mapping P0-A
 
-Candidate coverage only; execution results tracked by CI. Partial means remaining assertions are pending. No semantic or user validation.
+Evidence: [run 51623095698](https://github.com/wangzhizhou/SocialShield/actions/runs/51623095698), head 44d0799: 12 tests passed, typecheck passed, audit failed. New changes require fresh CI. Passed below means prior narrow assertion only, not end-to-end acceptance. All test references are tests/core.test.ts.
 
-| ID | Test / status |
-|---|---|
-| C01 | Pending — implementation or integration required |
-| C02 | Pending — implementation or integration required |
-| C03 | Pending — implementation or integration required |
-| C04 | Pending — implementation or integration required |
-| C05 | Pending — implementation or integration required |
-| C06 | Pending — implementation or integration required |
-| C07 | Pending — implementation or integration required |
-| C08 | Pending — implementation or integration required |
-| C09 | Pending — implementation or integration required |
-| C10 | Pending — implementation or integration required |
-| C11 | Pending — implementation or integration required |
-| C12 | Pending — implementation or integration required |
-| TU01 | Pending — implementation or integration required |
-| TU02 | Pending — implementation or integration required |
-| TU03 | Pending — implementation or integration required |
-| TU04 | Pending — implementation or integration required |
-| TU05 | Pending — implementation or integration required |
-| TU06 | Pending — implementation or integration required |
-| TU07 | Pending — implementation or integration required |
-| TU08 | tests/core.test.ts: pause and restore |
-| TU09 | Pending — implementation or integration required |
-| TU10 | Pending — implementation or integration required |
-| TU11 | Pending — implementation or integration required |
-| TU12 | Pending — implementation or integration required |
-| TU13 | Pending — implementation or integration required |
-| TU14 | Pending — implementation or integration required |
-| SC01 | tests/core.test.ts: structure and references (partial) |
-| SC02 | tests/core.test.ts: unique IDs |
-| SC03 | tests/core.test.ts: unit references (partial) |
-| SC04 | tests/core.test.ts: purpose references (partial) |
-| SC05 | tests/core.test.ts: anchor keys |
-| SC06 | tests/core.test.ts: score validation (partial) |
-| SC07 | tests/core.test.ts: U accepted |
-| SC08 | tests/core.test.ts: round limit |
-| SC09 | tests/core.test.ts: authored facts (partial) |
-| SC10 | Pending — implementation or integration required |
-| SC11 | tests/core.test.ts: public projection (partial) |
-| SC12 | Pending — implementation or integration required |
-| SC13 | Pending — implementation or integration required |
-| SC14 | Pending — implementation or integration required |
-| GD01 | Pending — implementation or integration required |
-| GD02 | Pending — implementation or integration required |
-| GD03 | Pending — implementation or integration required |
-| GD04 | Pending — implementation or integration required |
-| GD05 | Pending — implementation or integration required |
-| GD06 | Pending — implementation or integration required |
-| GD07 | Pending — implementation or integration required |
-| GD08 | Pending — implementation or integration required |
-| GD09 | Pending — implementation or integration required |
-| GD10 | Pending — implementation or integration required |
-| GD11 | Pending — implementation or integration required |
-| GD12 | Pending — implementation or integration required |
+| ID | Status | Evidence / gap |
+|---|---|---|
+| C01 | Pending | Requires implementation/integration or semantic review |
+| C02 | Pending | Requires implementation/integration or semantic review |
+| C03 | Pending | Requires implementation/integration or semantic review |
+| C04 | Pending | Requires implementation/integration or semantic review |
+| C05 | Pending | Requires implementation/integration or semantic review |
+| C06 | Pending | Requires implementation/integration or semantic review |
+| C07 | Pending | Requires implementation/integration or semantic review |
+| C08 | Pending | Requires implementation/integration or semantic review |
+| C09 | Pending | Requires implementation/integration or semantic review |
+| C10 | Partial; new test unverified | skip/exit distinction only |
+| C11 | Pending | Requires implementation/integration or semantic review |
+| C12 | Pending | Requires implementation/integration or semantic review |
+| TU01 | Partial; prior assertion passed | phase sequence only |
+| TU02 | Pending | Requires implementation/integration or semantic review |
+| TU03 | Pending | Requires implementation/integration or semantic review |
+| TU04 | Pending | Requires implementation/integration or semantic review |
+| TU05 | Pending | Requires implementation/integration or semantic review |
+| TU06 | Pending | Requires implementation/integration or semantic review |
+| TU07 | Partial; new test unverified | skip/exit distinction only |
+| TU08 | Prior assertion passed; reverify | pause/resume |
+| TU09 | Pending | Requires implementation/integration or semantic review |
+| TU10 | Partial; prior assertion passed | in-memory command replay |
+| TU11 | Pending | Requires implementation/integration or semantic review |
+| TU12 | Partial; prior assertion passed | growth calculation |
+| TU13 | Pending | Requires implementation/integration or semantic review |
+| TU14 | Pending | Requires implementation/integration or semantic review |
+| SC01 | Partial; prior assertion passed | scenario structure |
+| SC02 | Prior assertion passed; reverify | unique scenario IDs |
+| SC03 | Partial; prior assertion passed | unit references |
+| SC04 | Partial; prior assertion passed | purpose references |
+| SC05 | Prior assertion passed; reverify | anchor keys |
+| SC06 | Partial; prior assertion passed | NA validation |
+| SC07 | Prior assertion passed; reverify | U accepted |
+| SC08 | Prior assertion passed; reverify | round limit |
+| SC09 | Partial; prior assertion passed | atomic disclosure |
+| SC10 | Pending | Requires implementation/integration or semantic review |
+| SC11 | Partial; prior assertion passed | public projection |
+| SC12 | Pending | Requires implementation/integration or semantic review |
+| SC13 | Partial; prior assertion passed | in-memory command replay |
+| SC14 | Pending | Requires implementation/integration or semantic review |
+| GD01 | Pending | Requires implementation/integration or semantic review |
+| GD02 | Pending | Requires implementation/integration or semantic review |
+| GD03 | Pending | Requires implementation/integration or semantic review |
+| GD04 | Pending | Requires implementation/integration or semantic review |
+| GD05 | Pending | Requires implementation/integration or semantic review |
+| GD06 | Pending | Requires implementation/integration or semantic review |
+| GD07 | Pending | Requires implementation/integration or semantic review |
+| GD08 | Pending | Requires implementation/integration or semantic review |
+| GD09 | Partial; prior assertion passed | growth calculation |
+| GD10 | Pending | Requires implementation/integration or semantic review |
+| GD11 | Pending | Requires implementation/integration or semantic review |
+| GD12 | Pending | Requires implementation/integration or semantic review |
+
+New curriculum graph tests extend SC02/03/04; pending fresh CI. Lockfile, persistence, full scoring semantics and UI remain pending.
