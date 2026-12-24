@@ -5,14 +5,21 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "dev:day2": "tsc --outDir dist --noEmit false && node dist/src/server/local.js"
+    "dev:day2": "npm run build:web && tsc --outDir dist --noEmit false && node dist/src/server/local.js",
+    "build:web": "vite build --outDir dist-web"
   },
   "devDependencies": {
     "typescript": "5.9.3",
     "vitest": "5.1.2",
-    "@types/node": "22.15.3"
+    "@types/node": "22.15.3",
+    "playwright": "1.66.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "vite": "7.3.1"
   },
   "dependencies": {
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
   }
 }
