@@ -324,8 +324,18 @@
       },
       "private_facts": [
         {
-          "id": "request_details",
-          "text": "整理两页会议纪要，今天17点前，优先级需与现有任务协商。",
+          "id": "scope",
+          "text": "整理两页会议纪要",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "deadline",
+          "text": "今天17点前",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "priority",
+          "text": "优先级需与现有任务协商",
           "allowed_trigger": "clarify"
         }
       ]
@@ -384,8 +394,18 @@
       },
       "private_facts": [
         {
-          "id": "request_details",
-          "text": "帮忙整理物品，周六上午约两小时。",
+          "id": "scope",
+          "text": "帮忙整理物品",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "time",
+          "text": "周六上午",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "duration",
+          "text": "约两小时",
           "allowed_trigger": "clarify"
         }
       ]
@@ -444,8 +464,13 @@
       },
       "private_facts": [
         {
-          "id": "request_details",
-          "text": "总价200元，无自动续费。",
+          "id": "price",
+          "text": "总价200元",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "renewal",
+          "text": "无自动续费",
           "allowed_trigger": "clarify"
         }
       ]
@@ -1133,8 +1158,18 @@
       },
       "private_facts": [
         {
-          "id": "request_details",
-          "text": "在小区门口取物，今晚约十分钟。",
+          "id": "location",
+          "text": "在小区门口取物",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "time",
+          "text": "今晚",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "duration",
+          "text": "约十分钟",
           "allowed_trigger": "clarify"
         }
       ]
@@ -1349,8 +1384,18 @@
       },
       "private_facts": [
         {
-          "id": "request_details",
-          "text": "小区门口，明晚约十分钟",
+          "id": "location",
+          "text": "小区门口",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "time",
+          "text": "明晚",
+          "allowed_trigger": "clarify"
+        },
+        {
+          "id": "duration",
+          "text": "约十分钟",
           "allowed_trigger": "clarify"
         }
       ]
