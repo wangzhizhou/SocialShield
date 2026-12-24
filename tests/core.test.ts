@@ -11,8 +11,8 @@ describe("P0-A",()=>{
  for(const u of pack.units)for(const purpose of ["practice","retry","transfer"]){const ref=u[purpose+"_ref"];const scene=scenes.find(x=>x.id===ref.id&&x.version===ref.version);expect(scene?.purpose).toBe(purpose);expect(scene?.evaluation.opportunities).toContain(u.primary_skill);}
  for(const x of scenes)for(const k of x.evaluation.opportunities)expect(Object.keys(x.evaluation.anchors[k]).sort()).toEqual(["0","1","2"]);
  });
- it("SC09 disclosure uses authored facts only",()=>{expect(respond(s,0,"clarify","disclose_fact",["request_details"]).text).toBe(s.private_facts[0].text);expect(()=>respond(s,0,"clarify","disclose_fact",["unknown"])).toThrow();});
- it("SC08 round limit",()=>expect(respond(s,2,"clarify","disclose_fact",["request_details"]).ended).toBe(true));
+ it("SC09 disclosure uses authored facts only",()=>{expect(respond(s,0,"clarify","disclose_fact",["scope"]).text).toBe(s.private_facts[0].text);expect(()=>respond(s,0,"clarify","disclose_fact",["unknown"])).toThrow();});
+ it("SC08 round limit",()=>expect(respond(s,2,"clarify","disclose_fact",["scope"]).ended).toBe(true));
  it("SC11 public projection",()=>{expect(project(s)).not.toHaveProperty("private_facts");expect(project(s)).not.toHaveProperty("evaluation");});
  it("TU08 pause and restore",()=>{const a:State={phase:"PRACTICE",revision:0};expect(transition(transition(a,"pause",0),"resume",1).phase).toBe("PRACTICE");});
  it("revision conflict and terminal guard",()=>{const a:State={phase:"READY",revision:0};expect(()=>transition(a,"advance",1)).toThrow();expect(()=>transition(transition(a,"skip",0),"advance",1)).toThrow();});
@@ -23,3 +23,5 @@ describe("P0-A",()=>{
 it("TU01 full training phase sequence",()=>{let s:State={phase:"READY",revision:0};for(let i=0;i<8;i++)s=transition(s,"advance",s.revision);expect(s.phase).toBe("COMPLETED");});
 it("TU10 SC13 duplicate command does not advance twice",()=>{const s:State={phase:"READY",revision:0};const a=applyCommand(s,{},"a","advance",0);const b=applyCommand(a.state,a.history,"a","advance",0);expect(b.state.revision).toBe(1);expect(()=>applyCommand(a.state,a.history,"a","skip",0)).toThrow();});
 it("TU12 GD09 growth requires distinct independent evidence",()=>{const a:EvidenceAttempt={id:"1",scenarioId:"x",skill:"S1",score:"2",phase:"transfer",mode:"free_text",hintUsed:false,status:"submitted",safetyFlags:[],first:true};expect(growth([a,a],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y"}],"S1").status).toBe("initial_independent");expect(growth([a,{...a,id:"2",scenarioId:"y",hintUsed:true}],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y",mode:"fixed_branch"}],"S1").status).toBe("insufficient_evidence");expect(growth([a,{...a,id:"2",scenarioId:"y",safetyFlags:["threat"]}],"S1").status).toBe("insufficient_evidence");});
+
+it("SC09 disclosure does not reveal unrequested facts",()=>{const x=respond(s,0,"clarify","disclose_fact",["deadline"]);expect(x.text).toBe("今天17点前");expect(x.text).not.toContain("会议纪要");expect(()=>respond(s,0,"accept","disclose_fact",["deadline"])).toThrow();});
