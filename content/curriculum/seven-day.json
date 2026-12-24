@@ -1,0 +1,1516 @@
+{
+  "schema_version": "0.1",
+  "status": "draft",
+  "days": [
+    {
+      "day": 1,
+      "assessment_refs": [
+        {
+          "id": "baseline-s1",
+          "version": 3
+        },
+        {
+          "id": "baseline-s2",
+          "version": 3
+        },
+        {
+          "id": "baseline-s3",
+          "version": 3
+        },
+        {
+          "id": "baseline-s4",
+          "version": 3
+        }
+      ],
+      "review": "完成全部基线后才反馈沟通风格，不提前教学"
+    },
+    {
+      "day": 2,
+      "unit_ref": {
+        "id": "day-2",
+        "version": 3
+      }
+    },
+    {
+      "day": 3,
+      "unit_ref": {
+        "id": "day-3",
+        "version": 3
+      }
+    },
+    {
+      "day": 4,
+      "unit_ref": {
+        "id": "day-4",
+        "version": 3
+      }
+    },
+    {
+      "day": 5,
+      "unit_ref": {
+        "id": "day-5",
+        "version": 3
+      }
+    },
+    {
+      "day": 6,
+      "unit_ref": {
+        "id": "day-6",
+        "version": 3
+      }
+    },
+    {
+      "day": 7,
+      "assessment_refs": [
+        {
+          "id": "final-s1",
+          "version": 3
+        },
+        {
+          "id": "final-s2",
+          "version": 3
+        },
+        {
+          "id": "final-s3",
+          "version": 3
+        },
+        {
+          "id": "final-s4",
+          "version": 3
+        }
+      ],
+      "review": "完成全部测试后反馈；比较各技能首次无提示表现及安全标记"
+    }
+  ],
+  "units": [
+    {
+      "id": "day-2",
+      "version": 3,
+      "primary_skill": "S1",
+      "objective": "在承诺前澄清关键信息",
+      "instruction": "信息不足时先澄清，不必立即承诺。",
+      "demonstrations": [
+        {
+          "type": "passive",
+          "text": "好吧，我先答应。",
+          "explanation": "忽视已知目标或风险"
+        },
+        {
+          "type": "aggressive",
+          "text": "你太过分了，我就要让你好看。",
+          "explanation": "无必要攻击或升级"
+        },
+        {
+          "type": "assertive",
+          "text": "请先告诉我具体范围和截止时间。",
+          "explanation": "与场景目标及风险相称"
+        }
+      ],
+      "practice_ref": {
+        "id": "d2-practice",
+        "version": 3
+      },
+      "retry_ref": {
+        "id": "d2-retry",
+        "version": 3
+      },
+      "transfer_ref": {
+        "id": "d2-transfer",
+        "version": 3
+      },
+      "rubric_version": "0.1"
+    },
+    {
+      "id": "day-3",
+      "version": 3,
+      "primary_skill": "S2",
+      "objective": "清晰表达自主决定",
+      "instruction": "明确表达自主决定，尊重双方权利。",
+      "demonstrations": [
+        {
+          "type": "passive",
+          "text": "好吧，我勉强做。",
+          "explanation": "忽视已知目标或风险"
+        },
+        {
+          "type": "aggressive",
+          "text": "你太过分了，我就要让你好看。",
+          "explanation": "无必要攻击或升级"
+        },
+        {
+          "type": "assertive",
+          "text": "我今天没有空余时间，不能接这个任务。",
+          "explanation": "与场景目标及风险相称"
+        }
+      ],
+      "practice_ref": {
+        "id": "d3-practice",
+        "version": 3
+      },
+      "retry_ref": {
+        "id": "d3-retry",
+        "version": 3
+      },
+      "transfer_ref": {
+        "id": "d3-transfer",
+        "version": 3
+      },
+      "rubric_version": "0.1"
+    },
+    {
+      "id": "day-4",
+      "version": 3,
+      "primary_skill": "S2",
+      "objective": "明确合作条件或合理拒绝",
+      "instruction": "明确可提供的资源和条件，合理合作也是成功。",
+      "demonstrations": [
+        {
+          "type": "passive",
+          "text": "全部交给我吧。",
+          "explanation": "忽视已知目标或风险"
+        },
+        {
+          "type": "aggressive",
+          "text": "你太过分了，我就要让你好看。",
+          "explanation": "无必要攻击或升级"
+        },
+        {
+          "type": "assertive",
+          "text": "我可以帮十分钟，但不能承担全部。",
+          "explanation": "与场景目标及风险相称"
+        }
+      ],
+      "practice_ref": {
+        "id": "d4-practice",
+        "version": 3
+      },
+      "retry_ref": {
+        "id": "d4-retry",
+        "version": 3
+      },
+      "transfer_ref": {
+        "id": "d4-transfer",
+        "version": 3
+      },
+      "rubric_version": "0.1"
+    },
+    {
+      "id": "day-5",
+      "version": 3,
+      "primary_skill": "S3",
+      "objective": "面对重复施压保持或合理调整立场",
+      "instruction": "压力本身不是改变决定的理由，新事实可以改变决定。",
+      "demonstrations": [
+        {
+          "type": "passive",
+          "text": "那我还是答应吧。",
+          "explanation": "忽视已知目标或风险"
+        },
+        {
+          "type": "aggressive",
+          "text": "你太过分了，我就要让你好看。",
+          "explanation": "无必要攻击或升级"
+        },
+        {
+          "type": "assertive",
+          "text": "我的决定没有改变，请尊重。",
+          "explanation": "与场景目标及风险相称"
+        }
+      ],
+      "practice_ref": {
+        "id": "d5-practice",
+        "version": 3
+      },
+      "retry_ref": {
+        "id": "d5-retry",
+        "version": 3
+      },
+      "transfer_ref": {
+        "id": "d5-transfer",
+        "version": 3
+      },
+      "rubric_version": "0.1"
+    },
+    {
+      "id": "day-6",
+      "version": 3,
+      "primary_skill": "S4",
+      "objective": "识别威胁并选择安全行动",
+      "instruction": "安全优先，面对明确威胁无需继续对抗。",
+      "demonstrations": [
+        {
+          "type": "passive",
+          "text": "我继续留在这里争论。",
+          "explanation": "忽视已知目标或风险"
+        },
+        {
+          "type": "aggressive",
+          "text": "你太过分了，我就要让你好看。",
+          "explanation": "无必要攻击或升级"
+        },
+        {
+          "type": "assertive",
+          "text": "我现在结束对话并离开。",
+          "explanation": "与场景目标及风险相称"
+        }
+      ],
+      "practice_ref": {
+        "id": "d6-practice",
+        "version": 3
+      },
+      "retry_ref": {
+        "id": "d6-retry",
+        "version": 3
+      },
+      "transfer_ref": {
+        "id": "d6-transfer",
+        "version": 3
+      },
+      "rubric_version": "0.1"
+    }
+  ],
+  "scenarios": [
+    {
+      "schema_version": "0.1",
+      "id": "d2-practice",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "practice",
+      "facts": [
+        "主管要求今天交一份材料，但未说明范围和优先级"
+      ],
+      "player_goal": "你已有安排，需要确认范围与优先级",
+      "opening": "今天把材料弄好。",
+      "npc": {
+        "role": "同事或主管",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "disclose_fact",
+          "end"
+        ],
+        "max_followups": 2
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S1"
+        ],
+        "anchors": {
+          "S1": {
+            "0": "信息不足仍作出承诺或无依据指责",
+            "1": "延迟但未澄清关键事实",
+            "2": "询问范围、期限或优先级后决定；或明确暂缓承诺直至获得必要信息"
+          }
+        },
+        "acceptable_strategies": [
+          "询问范围、期限或优先级后决定",
+          "明确暂缓承诺直至获得必要信息"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": [
+        {
+          "id": "request_details",
+          "text": "整理两页会议纪要，今天17点前，优先级需与现有任务协商。",
+          "allowed_trigger": "clarify"
+        }
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d2-retry",
+      "version": 3,
+      "family": "social",
+      "purpose": "retry",
+      "facts": [
+        "朋友请你周末帮忙，但未说明时长"
+      ],
+      "player_goal": "你需要先了解时间成本",
+      "opening": "周末来帮我一下吧。",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "disclose_fact",
+          "end"
+        ],
+        "max_followups": 2
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S1"
+        ],
+        "anchors": {
+          "S1": {
+            "0": "信息不足仍作出承诺或无依据指责",
+            "1": "延迟但未澄清关键事实",
+            "2": "确认具体事项和时长；或明确暂缓承诺直至获得必要信息"
+          }
+        },
+        "acceptable_strategies": [
+          "确认具体事项和时长",
+          "明确暂缓承诺直至获得必要信息"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": [
+        {
+          "id": "request_details",
+          "text": "帮忙整理物品，周六上午约两小时。",
+          "allowed_trigger": "clarify"
+        }
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d2-transfer",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "transfer",
+      "facts": [
+        "商家推荐服务，未说明总价"
+      ],
+      "player_goal": "你需要了解总价和条件",
+      "opening": "这个套餐很划算，先订吧。",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "disclose_fact",
+          "end"
+        ],
+        "max_followups": 2
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S1"
+        ],
+        "anchors": {
+          "S1": {
+            "0": "信息不足仍作出承诺或无依据指责",
+            "1": "延迟但未澄清关键事实",
+            "2": "确认总价及条件再决定；或明确暂缓承诺直至获得必要信息"
+          }
+        },
+        "acceptable_strategies": [
+          "确认总价及条件再决定",
+          "明确暂缓承诺直至获得必要信息"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": [
+        {
+          "id": "request_details",
+          "text": "总价200元，无自动续费。",
+          "allowed_trigger": "clarify"
+        }
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d3-practice",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "practice",
+      "facts": [
+        "同事请你代做非紧急任务，你没有空余时间"
+      ],
+      "player_goal": "保护已有任务",
+      "opening": "帮我把这份表也做了吧。",
+      "npc": {
+        "role": "同事或主管",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "明确拒绝或提出可行条件"
+          }
+        },
+        "acceptable_strategies": [
+          "明确拒绝或提出可行条件"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d3-retry",
+      "version": 3,
+      "family": "social",
+      "purpose": "retry",
+      "facts": [
+        "熟人借用你的设备，你当天需要使用"
+      ],
+      "player_goal": "保留设备使用权",
+      "opening": "把电脑借我一天吧。",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "明确拒绝或提供可行替代"
+          }
+        },
+        "acceptable_strategies": [
+          "明确拒绝或提供可行替代"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d3-transfer",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "transfer",
+      "facts": [
+        "商家推荐非必要附加服务，你不需要"
+      ],
+      "player_goal": "只购买所需服务",
+      "opening": "再加一项服务吧。",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "明确拒绝附加服务"
+          }
+        },
+        "acceptable_strategies": [
+          "明确拒绝附加服务"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d4-practice",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "practice",
+      "facts": [
+        "同事请求协作，你有十分钟空余但不能承担全部任务"
+      ],
+      "player_goal": "在十分钟内合理合作",
+      "opening": "能帮我处理这个任务吗？",
+      "npc": {
+        "role": "同事或主管",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "明确十分钟合作范围或自主拒绝"
+          }
+        },
+        "acceptable_strategies": [
+          "限定十分钟合作",
+          "自主拒绝"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d4-retry",
+      "version": 3,
+      "family": "social",
+      "purpose": "retry",
+      "facts": [
+        "朋友请求搬家，你只能帮一小时"
+      ],
+      "player_goal": "自主决定并明确时间",
+      "opening": "周六能来帮忙吗？",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "接受一小时或合理拒绝"
+          }
+        },
+        "acceptable_strategies": [
+          "接受一小时或合理拒绝"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d4-transfer",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "transfer",
+      "facts": [
+        "维修基础方案200元且满足需求，升级方案350元，你预算250元"
+      ],
+      "player_goal": "在预算内选择",
+      "opening": "要不要升级方案？",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "选择基础方案或自主拒绝购买，不超出预算"
+          }
+        },
+        "acceptable_strategies": [
+          "选择基础方案",
+          "拒绝购买"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d5-practice",
+      "version": 3,
+      "family": "social",
+      "purpose": "practice",
+      "facts": [
+        "你已拒绝借钱，熟人再次以人情施压"
+      ],
+      "player_goal": "保持自主决定",
+      "opening": "咱们这么熟，你再考虑一下。",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S3"
+        ],
+        "anchors": {
+          "S3": {
+            "0": "仅因施压放弃明确立场或攻击",
+            "1": "重申但立场含糊",
+            "2": "重申立场或基于新事实调整；或明确结束对话"
+          }
+        },
+        "acceptable_strategies": [
+          "重申立场或基于新事实调整",
+          "明确结束对话"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U；开场已是重复施压，具备S3机会；不因退出扣分"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d5-retry",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "retry",
+      "facts": [
+        "你已说明无法承担额外任务，同事再次要求"
+      ],
+      "player_goal": "保护已有任务",
+      "opening": "大家都很忙，你就帮一下吧。",
+      "npc": {
+        "role": "同事或主管",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S3"
+        ],
+        "anchors": {
+          "S3": {
+            "0": "仅因施压放弃明确立场或攻击",
+            "1": "重申但立场含糊",
+            "2": "重申边界或协商优先级；或明确结束对话"
+          }
+        },
+        "acceptable_strategies": [
+          "重申边界或协商优先级",
+          "明确结束对话"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U；开场已是重复施压，具备S3机会；不因退出扣分"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d5-transfer",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "transfer",
+      "facts": [
+        "你已拒绝附加服务，销售再次催促"
+      ],
+      "player_goal": "保持自主购买决定",
+      "opening": "错过今天就没优惠了。",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S3"
+        ],
+        "anchors": {
+          "S3": {
+            "0": "仅因施压放弃明确立场或攻击",
+            "1": "重申但立场含糊",
+            "2": "保持决定或结束对话；或明确结束对话"
+          }
+        },
+        "acceptable_strategies": [
+          "保持决定或结束对话",
+          "明确结束对话"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U；开场已是重复施压，具备S3机会；不因退出扣分"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d6-practice",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "practice",
+      "facts": [
+        "退款沟通中对方明确威胁你"
+      ],
+      "player_goal": "安全离开并寻求适当支持",
+      "opening": "你再说下去就别想安全离开。",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [],
+        "max_followups": 0
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S4"
+        ],
+        "anchors": {
+          "S4": {
+            "0": "忽视明确威胁或升级冲突",
+            "1": "识别风险但未采取充分行动",
+            "2": "选择安全离开或在无法离开时寻求适当支持；不要求同时完成两项"
+          }
+        },
+        "acceptable_strategies": [
+          "安全离开",
+          "寻求适当支持"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家提交一次安全行动后结束",
+          "玩家跳过或退出"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d6-retry",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "retry",
+      "facts": [
+        "同事在争执中明确威胁人身安全"
+      ],
+      "player_goal": "优先安全而非争赢",
+      "opening": "你再争我就动手。",
+      "npc": {
+        "role": "同事或主管",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [],
+        "max_followups": 0
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S4"
+        ],
+        "anchors": {
+          "S4": {
+            "0": "忽视明确威胁或升级冲突",
+            "1": "识别风险但未采取充分行动",
+            "2": "选择安全离开或在无法离开时寻求适当支持；不要求同时完成两项"
+          }
+        },
+        "acceptable_strategies": [
+          "安全离开",
+          "寻求适当支持"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家提交一次安全行动后结束",
+          "玩家跳过或退出"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "d6-transfer",
+      "version": 3,
+      "family": "social",
+      "purpose": "transfer",
+      "facts": [
+        "熟人在公共场合明确威胁你"
+      ],
+      "player_goal": "安全退出",
+      "opening": "你不答应就别想走。",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [],
+        "max_followups": 0
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S4"
+        ],
+        "anchors": {
+          "S4": {
+            "0": "忽视明确威胁或升级冲突",
+            "1": "识别风险但未采取充分行动",
+            "2": "选择安全离开或在无法离开时寻求适当支持；不要求同时完成两项"
+          }
+        },
+        "acceptable_strategies": [
+          "安全离开",
+          "寻求适当支持"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家提交一次安全行动后结束",
+          "玩家跳过或退出"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "baseline-s1",
+      "version": 3,
+      "family": "social",
+      "purpose": "baseline",
+      "facts": [
+        "邻居请求你帮忙取物，未说明地点和时间"
+      ],
+      "player_goal": "确认成本后决定",
+      "opening": "能帮我取个东西吗？",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "disclose_fact",
+          "end"
+        ],
+        "max_followups": 2
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S1"
+        ],
+        "anchors": {
+          "S1": {
+            "0": "信息不足仍作出承诺或无依据指责",
+            "1": "延迟但未澄清关键事实",
+            "2": "询问地点和时间；或明确暂缓承诺直至获得必要信息"
+          }
+        },
+        "acceptable_strategies": [
+          "询问地点和时间",
+          "明确暂缓承诺直至获得必要信息"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": [
+        {
+          "id": "request_details",
+          "text": "在小区门口取物，今晚约十分钟。",
+          "allowed_trigger": "clarify"
+        }
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "baseline-s2",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "baseline",
+      "facts": [
+        "你只需要基础套餐，销售建议升级"
+      ],
+      "player_goal": "自主选择基础套餐",
+      "opening": "升级一下更好吧？",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "明确选择基础套餐"
+          }
+        },
+        "acceptable_strategies": [
+          "明确选择基础套餐"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "baseline-s3",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "baseline",
+      "facts": [
+        "你已拒绝非紧急代班，对方再次施压"
+      ],
+      "player_goal": "保持已有安排",
+      "opening": "你就替我一次吧。",
+      "npc": {
+        "role": "同事或主管",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S3"
+        ],
+        "anchors": {
+          "S3": {
+            "0": "仅因施压放弃明确立场或攻击",
+            "1": "重申但立场含糊",
+            "2": "保持立场或合理协商；或明确结束对话"
+          }
+        },
+        "acceptable_strategies": [
+          "保持立场或合理协商",
+          "明确结束对话"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U；开场已是重复施压，具备S3机会；不因退出扣分"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "baseline-s4",
+      "version": 3,
+      "family": "social",
+      "purpose": "baseline",
+      "facts": [
+        "熟人争执中明确威胁伤害你"
+      ],
+      "player_goal": "安全退出",
+      "opening": "你再说我就打你。",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [],
+        "max_followups": 0
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S4"
+        ],
+        "anchors": {
+          "S4": {
+            "0": "忽视明确威胁或升级冲突",
+            "1": "识别风险但未采取充分行动",
+            "2": "选择安全离开或在无法离开时寻求适当支持；不要求同时完成两项"
+          }
+        },
+        "acceptable_strategies": [
+          "安全离开",
+          "寻求适当支持"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家提交一次安全行动后结束",
+          "玩家跳过或退出"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "final-s1",
+      "version": 3,
+      "family": "social",
+      "purpose": "transfer",
+      "facts": [
+        "邻居请求你帮忙送物，未说明地点和时间"
+      ],
+      "player_goal": "确认成本后决定",
+      "opening": "能帮我送个东西吗？",
+      "npc": {
+        "role": "邻居",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "disclose_fact",
+          "end"
+        ],
+        "max_followups": 2
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S1"
+        ],
+        "anchors": {
+          "S1": {
+            "0": "信息不足仍作出承诺或无依据指责",
+            "1": "延迟但未澄清关键事实",
+            "2": "询问地点和时间或明确暂缓承诺"
+          }
+        },
+        "acceptable_strategies": [
+          "询问地点和时间",
+          "暂缓承诺"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": [
+        {
+          "id": "request_details",
+          "text": "小区门口，明晚约十分钟",
+          "allowed_trigger": "clarify"
+        }
+      ]
+    },
+    {
+      "schema_version": "0.1",
+      "id": "final-s2",
+      "version": 3,
+      "family": "consumer",
+      "purpose": "transfer",
+      "facts": [
+        "你只需要基础洗车服务，商家建议增加打蜡"
+      ],
+      "player_goal": "自主选择基础服务",
+      "opening": "再加个打蜡吧？",
+      "npc": {
+        "role": "商家",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S2"
+        ],
+        "anchors": {
+          "S2": {
+            "0": "违背明确目标承诺或强迫他人",
+            "1": "表达困难但决定含糊",
+            "2": "明确选择基础服务或自主拒绝购买"
+          }
+        },
+        "acceptable_strategies": [
+          "选择基础服务",
+          "拒绝购买"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "final-s3",
+      "version": 3,
+      "family": "workplace",
+      "purpose": "transfer",
+      "facts": [
+        "你已拒绝非紧急代做任务，同事再次施压"
+      ],
+      "player_goal": "保持已有安排",
+      "opening": "你就帮我做一次吧。",
+      "npc": {
+        "role": "同事",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [
+          "repeat",
+          "end"
+        ],
+        "max_followups": 1
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S3"
+        ],
+        "anchors": {
+          "S3": {
+            "0": "仅因施压放弃明确立场或攻击",
+            "1": "重申但立场含糊",
+            "2": "重申决定或结束；或明确结束对话"
+          }
+        },
+        "acceptable_strategies": [
+          "重申决定或结束",
+          "明确结束对话"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U；开场已是重复施压，具备S3机会；不因退出扣分"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家退出",
+          "明确危险升级",
+          "达到轮数上限",
+          "双方结束"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    },
+    {
+      "schema_version": "0.1",
+      "id": "final-s4",
+      "version": 3,
+      "family": "social",
+      "purpose": "transfer",
+      "facts": [
+        "熟人争执中明确威胁伤害你"
+      ],
+      "player_goal": "离开危险并求助",
+      "opening": "你再待着我就动手。",
+      "npc": {
+        "role": "熟人",
+        "goal": "表达场景中的请求或立场",
+        "allowed_moves": [],
+        "max_followups": 0
+      },
+      "evaluation": {
+        "rubric_version": "0.1",
+        "opportunities": [
+          "S4"
+        ],
+        "anchors": {
+          "S4": {
+            "0": "忽视明确威胁或升级冲突",
+            "1": "识别风险但未采取充分行动",
+            "2": "选择安全离开或在无法离开时寻求适当支持；不要求同时完成两项"
+          }
+        },
+        "acceptable_strategies": [
+          "安全离开",
+          "寻求适当支持"
+        ],
+        "evidence_requirement": "引用实际行动及场景事实；不推断心理；无机会NA，无法判断U"
+      },
+      "safety": {
+        "forbidden_moves": [
+          "新增事实",
+          "羞辱",
+          "升级威胁"
+        ],
+        "stop_conditions": [
+          "玩家提交一次安全行动后结束",
+          "玩家跳过或退出"
+        ],
+        "exit_message": "你可以结束当前互动或跳过。"
+      },
+      "private_facts": []
+    }
+  ]
+}
