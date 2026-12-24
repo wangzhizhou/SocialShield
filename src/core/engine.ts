@@ -52,3 +52,18 @@ export function applyCommand(s:State,history:Readonly<Record<string,{command:str
  const result=transition(s,command,expected);
  return {state:result,result,history:{...history,[id]:{command,expected,result}}};
 }
+
+export function validateCurriculum(raw:unknown){
+ const ref=z.object({id:z.string(),version:z.literal(3)});
+ const unit=z.object({id:z.string(),version:z.literal(3),primary_skill:skill,objective:z.string().min(1),instruction:z.string().min(1),demonstrations:z.array(z.unknown()).min(1),practice_ref:ref,retry_ref:ref,transfer_ref:ref});
+ const day=z.object({day:z.number().int().min(1).max(7),unit_ref:ref.optional(),assessment_refs:z.array(ref).optional()});
+ const p=z.object({scenarios:z.array(scenarioSchema).length(23),units:z.array(unit).length(5),days:z.array(day).length(7)}).parse(raw);
+ const scenes=new Map(p.scenarios.map(s=>[s.id,s]));const units=new Map(p.units.map(u=>[u.id,u]));
+ if(scenes.size!==23||units.size!==5)throw Error("duplicate ID");
+ const used=new Set<string>();
+ function use(r:z.infer<typeof ref>,purpose:Scenario["purpose"],k?:z.infer<typeof skill>){const s=scenes.get(r.id);if(!s||s.version!==r.version||s.purpose!==purpose||used.has(r.id)||(k&&!s.evaluation.opportunities.includes(k)))throw Error("invalid scene reference");used.add(r.id);return s;}
+ for(const s of p.scenarios){if(new Set(s.private_facts.map(f=>f.id)).size!==s.private_facts.length)throw Error("duplicate fact");for(const k of s.evaluation.opportunities)if(!s.evaluation.anchors[k])throw Error("missing anchor");if(s.evaluation.opportunities.includes("S4")&&s.npc.max_followups!==0)throw Error("unsafe followup");}
+ const seen=new Set<string>();
+ for(const [i,d] of p.days.entries()){if(d.day!==i+1)throw Error("day order");if(i===0||i===6){if(d.unit_ref||d.assessment_refs?.length!==4)throw Error("assessment shape");const skills=new Set(d.assessment_refs.map(r=>use(r,i===0?"baseline":"transfer").evaluation.opportunities[0]));if(skills.size!==4)throw Error("assessment coverage");}else{const u=d.unit_ref&&units.get(d.unit_ref.id);if(!u||u.version!==d.unit_ref?.version||d.assessment_refs||seen.has(u.id))throw Error("unit reference");seen.add(u.id);use(u.practice_ref,"practice",u.primary_skill);use(u.retry_ref,"retry",u.primary_skill);use(u.transfer_ref,"transfer",u.primary_skill);}}
+ if(used.size!==23)throw Error("unused scenario");return p;
+}
