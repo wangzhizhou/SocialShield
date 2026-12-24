@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev:day2": "tsc --outDir dist --noEmit false && node dist/src/server/local.js"
   },
   "devDependencies": {
     "typescript": "5.9.3",
