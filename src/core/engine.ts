@@ -18,7 +18,7 @@ type Phase=typeof phases[number];
 export type State={phase:Phase|"PAUSED"|"SKIPPED"|"EXITED";resume?:Phase;revision:number};
 export function transition(s:State,command:"advance"|"pause"|"resume"|"skip"|"exit",expected:number):State{
  if(expected!==s.revision)throw Error("revision conflict");
- if(["COMPLETED","SKIPPED","EXITED"].includes(s.phase))throw Error("terminal");
+ if(s.phase==="COMPLETED"||s.phase==="SKIPPED"||s.phase==="EXITED")throw Error("terminal");
  const revision=s.revision+1;
  if(command==="skip")return {phase:"SKIPPED",revision};
  if(command==="exit")return {phase:"EXITED",revision};
@@ -35,4 +35,20 @@ export function validateScore(s:Scenario,k:string,value:unknown,evidence:string,
  if(!s.evaluation.opportunities.some(x=>x===k)&&score!=="NA")throw Error("no opportunity");
  if(["0","1","2"].includes(score)&&(!evidence.trim()||!turns.some(t=>t.includes(evidence))))throw Error("missing evidence");
  return score;
+}
+
+export type EvidenceAttempt={id:string;scenarioId:string;skill:"S1"|"S2"|"S3"|"S4";score:"0"|"1"|"2"|"NA"|"U";phase:"baseline"|"practice"|"retry"|"transfer";mode:"free_text"|"fixed_branch";hintUsed:boolean;status:"submitted"|"skipped"|"exited";safetyFlags:string[];first:boolean};
+export function growth(attempts:EvidenceAttempt[],k:EvidenceAttempt["skill"]){
+ const unique=new Map<string,EvidenceAttempt>();
+ for(const a of attempts)if(!unique.has(a.id))unique.set(a.id,a);
+ const valid=[...unique.values()].filter(a=>a.skill===k&&a.phase==="transfer"&&a.mode==="free_text"&&!a.hintUsed&&a.first&&a.status==="submitted");
+ const sufficient=new Set(valid.filter(a=>a.score==="2"&&!a.safetyFlags.length).map(a=>a.scenarioId));
+ return {independentScenarios:sufficient.size,validSamples:valid.filter(a=>a.score!=="NA"&&a.score!=="U").length,status:sufficient.size>=2&&!valid.some(a=>a.safetyFlags.length)?"initial_independent":"insufficient_evidence"};
+}
+export function applyCommand(s:State,history:Readonly<Record<string,{command:string;expected:number;result:State}>>,id:string,command:Parameters<typeof transition>[1],expected:number){
+ if(!id.trim())throw Error("empty command id");
+ const prior=Object.hasOwn(history,id)?history[id]:undefined;
+ if(prior){if(prior.command!==command||prior.expected!==expected)throw Error("idempotency conflict");return {state:s,result:prior.result,history};}
+ const result=transition(s,command,expected);
+ return {state:result,result,history:{...history,[id]:{command,expected,result}}};
 }
