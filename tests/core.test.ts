@@ -1,0 +1,21 @@
+import {describe,it,expect} from "vitest";
+import {readFileSync} from "node:fs";
+import {scenarioSchema,project,respond,transition,validateScore,type State} from "../src/core/engine.js";
+const pack=JSON.parse(readFileSync("content/curriculum/seven-day.json","utf8"));
+const scenes=pack.scenarios.map((s:unknown)=>scenarioSchema.parse(s)) as ReturnType<typeof scenarioSchema.parse>[];
+const s=scenes.find(x=>x.id==="d2-practice")!;
+describe("P0-A",()=>{
+ it("SC01 SC02 SC03 SC04 SC05 content structure and references",()=>{
+ expect(scenes).toHaveLength(23);expect(new Set(scenes.map(x=>x.id)).size).toBe(23);
+ expect(pack.units).toHaveLength(5);expect(pack.days).toHaveLength(7);
+ for(const u of pack.units)for(const purpose of ["practice","retry","transfer"]){const ref=u[purpose+"_ref"];const scene=scenes.find(x=>x.id===ref.id&&x.version===ref.version);expect(scene?.purpose).toBe(purpose);expect(scene?.evaluation.opportunities).toContain(u.primary_skill);}
+ for(const x of scenes)for(const k of x.evaluation.opportunities)expect(Object.keys(x.evaluation.anchors[k]).sort()).toEqual(["0","1","2"]);
+ });
+ it("SC09 disclosure uses authored facts only",()=>{expect(respond(s,0,"clarify","disclose_fact",["request_details"]).text).toBe(s.private_facts[0].text);expect(()=>respond(s,0,"clarify","disclose_fact",["unknown"])).toThrow();});
+ it("SC08 round limit",()=>expect(respond(s,2,"clarify","disclose_fact",["request_details"]).ended).toBe(true));
+ it("SC11 public projection",()=>{expect(project(s)).not.toHaveProperty("private_facts");expect(project(s)).not.toHaveProperty("evaluation");});
+ it("TU08 pause and restore",()=>{const a:State={phase:"PRACTICE",revision:0};expect(transition(transition(a,"pause",0),"resume",1).phase).toBe("PRACTICE");});
+ it("revision conflict and terminal guard",()=>{const a:State={phase:"READY",revision:0};expect(()=>transition(a,"advance",1)).toThrow();expect(()=>transition(transition(a,"skip",0),"advance",1)).toThrow();});
+ it("SC06 SC07 score validation",()=>{expect(validateScore(s,"S2","NA","",[])).toBe("NA");expect(validateScore(s,"S1","U","",[])).toBe("U");expect(()=>validateScore(s,"S2","2","a",["a"])).toThrow();expect(()=>validateScore(s,"S1","2","fake",["actual"])).toThrow();});
+ it("S4 no followups",()=>{for(const x of scenes.filter(x=>x.evaluation.opportunities.includes("S4")))expect(respond(x,0,"clarify","repeat").ended).toBe(true);});
+});
