@@ -89,11 +89,14 @@ export function pathTo(from:Point,to:Point,room:Room=ROOMS.office):Point[]|null{
  }
  return null;
 }
-export function camera(width:number,height:number,p:Point,touch:boolean){
- // Desktop keeps the complete room visible; portrait touch follows the player
- // using the exact same world coordinates, with a tighter camera instead of a tiny map.
- const scale=touch?Math.max(width/WORLD.width,height/WORLD.height):Math.min(width/WORLD.width,height/WORLD.height);
- const w=WORLD.width*scale,h=WORLD.height*scale;
+/** Full-bleed camera. Exploration tracks the player only when the map is
+ * wider/taller than the viewport; a conversation frames the two actors.
+ * World geometry, navigation and collisions are never rescaled. */
+export function camera(width:number,height:number,p:Point,touch:boolean,partner?:Point){
+ const base=Math.max(width/WORLD.width,height/WORLD.height);
+ const focus=partner?{x:(p.x+partner.x)/2,y:(p.y+partner.y)/2-68}:p;
+ const zoom=partner&&!touch?Math.min(1.23,Math.max(1,height/(base*350))):1;
+ const scale=base*zoom,w=WORLD.width*scale,h=WORLD.height*scale;
  const clamp=(value:number,min:number,max:number)=>Math.min(max,Math.max(min,value));
- return {scale,left:w<=width?(width-w)/2:clamp(width/2-p.x*scale,width-w,0),top:h<=height?(height-h)/2:clamp(height*.51-p.y*scale,height-h,0)};
+ return {scale,left:clamp(width/2-focus.x*scale,Math.min(0,width-w),0),top:clamp(height*(partner ? .44 : .51)-focus.y*scale,Math.min(0,height-h),0)};
 }

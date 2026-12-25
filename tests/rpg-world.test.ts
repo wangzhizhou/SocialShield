@@ -21,3 +21,20 @@ describe("three independent scene maps using the same movement engine",()=>{
   });
  }
 });
+describe("full bleed and conversation camera",()=>{
+ for(const [width,height,touch] of [[1280,800,false],[1920,1080,false],[2560,1080,false],[390,844,true],[390,460,true],[844,390,true]] as const){
+  it(`covers the entire ${width}×${height} viewport in all rooms`,()=>{
+   for(const room of Object.values(ROOMS)){
+    for(const [p,partner] of [[room.spawn,undefined],[room.approach,room.npc]] as const){
+     const v=camera(width,height,p,touch,partner);
+     expect(v.left).toBeLessThanOrEqual(.001);expect(v.top).toBeLessThanOrEqual(.001);
+     expect(v.left+1000*v.scale).toBeGreaterThanOrEqual(width-.001);
+     expect(v.top+625*v.scale).toBeGreaterThanOrEqual(height-.001);
+     expect(v.left+p.x*v.scale).toBeGreaterThan(0);expect(v.left+p.x*v.scale).toBeLessThan(width);
+     if(partner){expect(v.left+partner.x*v.scale).toBeGreaterThan(0);expect(v.left+partner.x*v.scale).toBeLessThan(width);expect(v.top+partner.y*v.scale).toBeGreaterThan(0);expect(v.top+p.y*v.scale).toBeLessThan(height);}
+    }
+   }
+  });
+ }
+ it("uses a closer framing during desktop conversation",()=>{expect(camera(1280,800,APPROACH,false,NPC).scale).toBeGreaterThan(camera(1280,800,APPROACH,false).scale);});
+});
