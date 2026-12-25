@@ -1,0 +1,36 @@
+digraph Chapter01 {
+ graph [rankdir=TB, bgcolor="#F4F6F4", pad="0.30", nodesep="0.30", ranksep="0.45", splines=polyline, fontname="Noto Sans CJK SC", fontsize=21, labelloc=t, labeljust=l, label="SOCIALSHIELD  /  V3  第一章：下班前的临时任务\n事件总览 · G1 剧本候选（未进入实现）"];
+ node [shape=box, style="rounded,filled", color="#A2B1A7", fillcolor="white", fontcolor="#20392F", fontname="Noto Sans CJK SC", fontsize=13, margin="0.17,0.12", penwidth=1.2];
+ edge [color="#657D70", fontcolor="#375244", fontname="Noto Sans CJK SC", fontsize=10, arrowsize=.72, penwidth=1.2];
+ E00 [label="E00  开场 · 16:10\n周报 35分钟 / 16:50截止\n17:30 与朋友见面", fillcolor="#E6EDE8"];
+ E10 [label="E10  主管临时提出请求\n作者真值：纪要30分钟 · 17:00截止\n玩家决定如何回应", fillcolor="#D5E5D9", penwidth=1.7];
+ subgraph cluster_routes {
+ label="四条路线：并非正确 / 错误答案，而是不同的现实安排"; color="#CED9D1"; fillcolor="#F9FAF8"; style="rounded,filled"; fontname="Noto Sans CJK SC"; fontsize=12; fontcolor="#375244"; margin=19;
+ A [label="A  直接接下｜E20\n接受后才看见冲突\n可继续或返回协商", fillcolor="#FFF0D9", color="#C6A05D"];
+ B [label="B  先澄清｜E21 → E22\n确认任务与原安排\n主管可批准延长周报", fillcolor="#E3F1EB"];
+ C [label="C  有限协作｜E23\n本人同意＋主管授权\n玩家确认后并行15分钟", fillcolor="#E6EEF9", color="#8DA4C4"];
+ D [label="D  明确边界 / 正式交接｜E24\n未接受不等于已交接\n主管明示接回才转责", fillcolor="#EEEAF6", color="#B2A6CA"];
+ {rank=same; A; B; C; D;}
+ A -> B [style=dashed, color="#A9864F", label="补问", constraint=false];
+ B -> C [style=dashed, label="征询", constraint=false];
+ C -> B [style=dashed, label="", constraint=false];
+ }
+ E30 [label="E30  工作台：实际选择顺序\n执行→时钟跳到完成时刻→交付/未完成\n未接受的任务不能自动执行", fillcolor="#D5E5D9", penwidth=1.7];
+ E31 [label="E31  第一项完成 / 进度冲突\n继续 · 提前说明 · 再协商 · 正式交接\n时钟和实际后果不回滚", fillcolor="#FBECCD", color="#C6A05D"];
+ R1 [label="原期限冲突\n17:15 完成两项\n至少一项逾期", fillcolor="#FFF0D9", color="#C6A05D"];
+ R2 [label="延期确认\n纪要16:40、周报17:15\n均在确认后期限内", fillcolor="#E3F1EB"];
+ R3 [label="有限协作 / 交接\n合理工作顺序可按期\n接回不等于已完成", fillcolor="#E6EEF9", color="#8DA4C4"];
+ R4 [label="暂缓 / 主动停止\n保留未承诺或未完成责任\n不伪造任务完成", fillcolor="#EEEAF6", color="#B2A6CA"];
+ {rank=same;R1;R2;R3;R4;}
+ E40 [label="E40  下班结算\n按实际时间和责任计算\n可提前告诉朋友 / 改约", fillcolor="#D5E5D9", penwidth=1.7];
+ E41 [label="E41/E42  当晚与次日回响\n朋友根据到达和通知反应\n主管根据约定、交付和沟通说话", fillcolor="#E6EDE8"];
+ E50 [label="E50  结尾复盘\n是谁做了什么，发生了什么\n重玩另一条路线 / 结束", fillcolor="#D5E5D9", penwidth=1.7];
+ E00 -> E10;
+ E10 -> A [label="直接答应"]; E10 -> B [label="先了解"]; E10 -> C [label="先澄清再征询", style=dashed]; E10 -> D [label="明确不接"];
+ A -> E30; B -> E30; C -> E30; D -> E30;
+ E30 -> E31;
+ E31 -> R1; E31 -> R2; E31 -> R3; E31 -> R4;
+ E31 -> B [label=" 重新协商 / 修复", style=dashed,color="#A9864F",constraint=false];
+ R1 -> E40; R2 -> E40; R3 -> E40; R4 -> E40;
+ E40 -> E41 -> E50;
+}
