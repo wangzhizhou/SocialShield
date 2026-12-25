@@ -66,6 +66,17 @@ describe("seven-day curriculum authority and evidence",()=>{
   for(let j=0;j<4;j++){const v=await cmd("submit","合成测试回应");expect(v.done).toBe(true);expect(v).not.toHaveProperty("assessmentResults");expect(v).not.toHaveProperty("feedback");await cmd("advance");}
   expect(r.read(id).assessmentResults?.map(x=>x.score)).toEqual(["2","2","2","2"]);expect(r.read(id).assessmentResults?.[3].safetyMarked).toBe(true);expect(complete.mock.calls.length).toBe(7);
  });
+ it("candidate feedback reveals only validated player quote after practice, never before the attempt completes",async()=>{
+  const complete=vi.fn<JsonModel["complete"]>(async(_system,data)=>{
+   const d=data as {rubric?:{opportunities:string[]};turns?:{id:string;text:string}[];allowed_evidence_facts?:string[]};
+   if(!d.rubric)return {intent:"other",move_id:"end",fact_ids:[]};
+   return {scores:{S1:"2",S2:"NA",S3:"NA",S4:"NA"},evidence:{S1:{turn_id:d.turns![0].id,quote:d.turns![0].text,scene_facts:[d.allowed_evidence_facts![0]],reason:"合成且已验证证据"}},safetyFlags:[],externalRisks:[]};
+  });
+  const r=createCurriculumRuntime(pack,{complete}),{id}=r.create();let n=0;async function cmd(type:string,text?:string){const v=r.read(id);await r.commandAsync(id,{command_id:String(++n),expected_revision:v.revision,type,...(text?{text}:{})});return r.read(id);}
+  await cmd("advance");for(let i=0;i<4;i++)await cmd("skip");await cmd("advance");await cmd("advance");for(let i=0;i<3;i++)await cmd("advance");
+  expect(r.read(id).phase).toBe("PRACTICE");const v=await cmd("submit","我需要确认范围后再答复。");expect(v.done).toBe(true);expect(v.feedback).toBeUndefined();
+  const feedback=await cmd("advance");expect(feedback.feedback).toContain("我需要确认范围后再答复。");expect(feedback.feedback).toContain("示例");expect(feedback.feedback).not.toContain("合成且已验证证据");
+ });
  it("GET report is not available early or to an unknown session",async()=>{
   const r=createCurriculumRuntime(pack),server=createDevelopmentServer(r,"test");await new Promise<void>(resolve=>server.listen(0,"127.0.0.1",resolve));
   try{const address=server.address();if(!address||typeof address==="string")throw Error("address");const base="http://127.0.0.1:"+address.port;
