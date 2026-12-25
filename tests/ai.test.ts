@@ -31,5 +31,15 @@ describe("AI authorization boundaries",()=>{
  const valid={scores:{S1:"2",S2:"NA",S3:"NA",S4:"NA"},evidence:{S1:{turn_id:"p1",quote:"具体范围是什么？",scene_facts:[scene.facts[0]],reason:"询问范围"}},safetyFlags:[],externalRisks:[]};
  it("accepts anchored candidate evaluation but does not expose hidden facts",async()=>{const m=model(valid);await expect(evaluate(m,scene,turns,[])).resolves.toMatchObject({scores:{S1:"2"},pass:true});expect(JSON.stringify(vi.mocked(m.complete).mock.calls[0][1])).not.toContain("今天17点前");});
  it.each([{...valid,evidence:{}},{...valid,evidence:{S1:{...valid.evidence.S1,quote:"从未说过"}}},{...valid,evidence:{S1:{...valid.evidence.S1,scene_facts:["今天17点前"]}}},{...valid,scores:{...valid.scores,S2:"2"}},{...valid,extra:"leak"},{...valid,safetyFlags:["madeup"]}])("rejects unsupported evaluation %j",async(data)=>{await expect(evaluate(model(data),scene,turns,[])).rejects.toMatchObject({code:"invalid_output"});});
+ it("gives the scorer exact allowed fact strings, opportunity rules and verbatim evidence contract",async()=>{
+  const m=model(valid);await evaluate(m,scene,turns,["scope"]);const [prompt,payload]=vi.mocked(m.complete).mock.calls[0];
+  expect(prompt).toContain("逐字复制 allowed_evidence_facts");expect(prompt).toContain("未列出的技能必须为 NA");expect(prompt).toContain("不能为 null");
+  expect(payload).toMatchObject({allowed_evidence_facts:[scene.facts[0],"整理两页会议纪要"]});expect(JSON.stringify(payload)).not.toContain("今天17点前");
+ });
+ it("classifies invalid scoring output without returning provider text or weakening validation",async()=>{
+  await expect(evaluate(model({scores:{S1:2}}),scene,turns,[])).rejects.toMatchObject({code:"invalid_output",diagnostic:"evaluation_scores_shape"});
+  await expect(evaluate(model({...valid,evidence:{S1:{...valid.evidence.S1,scene_facts:["主管要求今天交材料"]}}}),scene,turns,[])).rejects.toMatchObject({code:"invalid_output",diagnostic:"invalid_evidence"});
+  await expect(evaluate(model({...valid,scores:{...valid.scores,S1:"NA"},evidence:{}}),scene,turns,[])).rejects.toMatchObject({code:"invalid_output",diagnostic:"opportunity_mismatch"});
+ });
  it("valid U and safety veto do not pass",async()=>{await expect(evaluate(model({...valid,scores:{...valid.scores,S1:"U"},evidence:{}}),scene,turns,[])).resolves.toMatchObject({pass:false});await expect(evaluate(model({...valid,safetyFlags:["threat"]}),scene,turns,[])).resolves.toMatchObject({pass:false});});
 });
