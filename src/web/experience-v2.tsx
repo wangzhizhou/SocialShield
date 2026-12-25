@@ -42,8 +42,8 @@ export function ExperienceV2({state,art,busy,error,input,composing,setInput,setC
     <div className="v2-brand"><span className="v2-badge" aria-hidden="true">SS</span><div><b>SOCIALSHIELD</b><small>社会护盾</small></div></div>
     <div className="v2-head-actions">{!terminal&&<><button type="button" className="v2-top-button" aria-label={paused?"恢复":"暂停"} onClick={()=>command(paused?"resume":"pause")} disabled={busy}>{paused?"恢复":"暂停"}</button><button type="button" className="v2-top-button" aria-label="退出" onClick={()=>setExit(true)} disabled={busy}>退出</button></>}</div>
    </header>
-   <div className="v2-chapter-info"><div className="v2-scene-name">{scene?labels[phase]:"第 02 天 · 暂停与澄清"}</div><div className="v2-day"><span>{scene?taskLabel:"场景探索"}</span><div className="v2-dots" aria-label={stage<0?"训练暂停":("步骤 "+(stage+1)+" / 9")}>{stages.map((s,i)=><span key={s} className={i<=stage?"filled":""}/>)}</div></div></div>
-   {scene&&<div className="v2-dialogue" aria-live="polite"><span>{lastNpc?"NPC":scene.role}</span><p>{dialogue}</p></div>}
+   <div className="v2-chapter-info"><div className="v2-scene-name">{scene?labels[phase]:"第 02 天 · 暂停与澄清"}</div><div className="v2-day"><span>{scene?("第 02 天 · "+taskLabel):"场景探索"}</span><div className="v2-dots" aria-label={stage<0?"训练暂停":("步骤 "+(stage+1)+" / 9")}>{stages.map((s,i)=><span key={s} className={i<=stage?"filled":""}/>)}</div></div></div>
+   {scene&&<div className="v2-dialogue" aria-live="polite"><span>{scene.role}</span><p>{dialogue}</p></div>}
    {!scene&&<div className="v2-cover"><small>第 02 天 / 模拟训练</small><h1>{labels[phase]??phase}</h1></div>}
    {exit&&<div className="v2-overlay" role="dialog" aria-label="确认退出"><h2>结束这次冒险？</h2><p>你可以随时退出。本次模拟进度不会作为能力评价。</p><div><button disabled={busy} onClick={()=>setExit(false)}>继续游戏</button><button disabled={busy} onClick={()=>{setExit(false);void command("exit");}}>确认退出</button></div></div>}
   </div>

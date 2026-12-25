@@ -12,6 +12,8 @@ fs.mkdirSync(output,{recursive:true});
     await page.locator(".v2-art").evaluate(i=>i.decode());await page.evaluate(()=>document.fonts.ready);
     const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,buttons:[...document.querySelectorAll(".experience-v2 button:not(:disabled)")].map(x=>{const r=x.getBoundingClientRect();return {name:x.textContent,w:r.width,h:r.height}})}));
     assert.equal(layout.overflow,false);assert.ok(layout.buttons.every(x=>x.w>=44&&x.h>=44),JSON.stringify(layout));
+    const ratios=await page.evaluate(()=>{const lum=s=>s.match(/\d+/g).slice(0,3).map(v=>{v=Number(v)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const bg=e=>{for(let n=e;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor;if(c!=="rgba(0, 0, 0, 0)"&&c!=="transparent")return c;}return "rgb(255,255,255)"};return [...document.querySelectorAll(".v2-choice:not(:disabled),.v2-primary:not(:disabled),.v2-day,.v2-dialogue p,.v2-dialogue span,.v2-panel .v2-text:not(:disabled),.v2-lesson p,.v2-input-note")].filter(e=>e.getClientRects().length).map(e=>{const a=lum(getComputedStyle(e).color),b=lum(bg(e));return {text:e.textContent,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}})});
+    assert.ok(ratios.every(x=>x.ratio>=4.5),JSON.stringify(ratios));
     await page.screenshot({path:output+"/"+viewport.width+"-"+name+".png",fullPage:true});
    };
    await shot("ready");await press("开始冒险");await shot("instruction");await press("继续");await shot("demo");
@@ -30,6 +32,10 @@ fs.mkdirSync(output,{recursive:true});
    if(viewport.width===390){await root.locator("#v2-input").focus();await page.setViewportSize({width:390,height:460});await root.locator("#v2-input").fill("总价是多少钱？");await root.getByRole("button",{name:"提交回应"}).scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>{let b=[...document.querySelectorAll("button")].find(x=>x.textContent==="提交回应");let r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button")===b}),true);await page.setViewportSize(viewport);}
    await root.locator("#v2-input").fill("总价是多少钱？");await press("提交回应");await root.getByText(/总价200元/).first().waitFor();await root.locator("#v2-input").fill("我先考虑一下。");await press("提交回应");await root.getByRole("heading",{name:"对话已结束"}).waitFor();await press("继续");await shot("review");await press("继续");await root.getByRole("heading",{name:"今日挑战完成"}).waitFor();await shot("complete");
    await press("重新开始");await root.getByRole("button",{name:"开始冒险"}).waitFor();await press("退出");await root.getByRole("dialog").waitFor();await press("继续游戏");await press("退出");await press("确认退出");await root.getByRole("heading",{name:"已退出"}).waitFor();
+   await press("重新开始");await press("开始冒险");await press("继续");while(await root.getByRole("button",{name:"下一个示例",exact:true}).count())await press("下一个示例");await press("继续");
+   await press("自己回答");await root.locator("#v2-input").fill("具体范围是什么？");
+   await press("提交回应");await root.getByText("整理两页会议纪要",{exact:true}).waitFor();
+   await press("返回选项");await press("跳过");await root.getByRole("heading",{name:"回顾刚才的选择"}).waitFor();
    assert.deepEqual(errors,[]);await page.close();console.log("V2_VIEWPORT_PASS",viewport.width)
   }
  }finally{await browser.close()}
