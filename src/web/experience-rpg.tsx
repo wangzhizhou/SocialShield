@@ -22,7 +22,7 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
  const view=camera(size.width,size.height,pose.position,small);
  const options=optionsFor(state),turns=state.turns??[],lastNpc=[...turns].reverse().find(x=>x.role==="npc"),lastPlayer=[...turns].reverse().find(x=>x.role==="player");
  const stop=()=>{keys.current.clear();route.current=[];autoTalk.current=false;};
- const beginTalk=()=>{if(!canInteract.current||!nearNpc(pos.current))return;stop();setTalk(true);setMessage("");setCustom(false);};
+ const beginTalk=()=>{if(!canInteract.current||!nearNpc(pos.current))return;stop();facing.current=direction(NPC.x-pos.current.x,NPC.y-pos.current.y,facing.current);setPose({position:pos.current,direction:facing.current,moving:false});setTalk(true);setMessage("");setCustom(false);};
  const approach=()=>{if(!canInteract.current)return;if(nearNpc(pos.current)){beginTalk();return;}const path=pathTo(pos.current,APPROACH);if(path){keys.current.clear();route.current=path;autoTalk.current=true;setMessage("正在前往主管身边");}else setMessage("请先移动到空旷地面");};
  const plainMove=(d:Direction,key:string)=>{if(!active.current)return;route.current=[];autoTalk.current=false;keys.current.set(key,d);facing.current=d;setMessage("");};
  const release=(key:string)=>keys.current.delete(key);

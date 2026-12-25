@@ -29,7 +29,7 @@ fs.mkdirSync(output,{recursive:true});
     // Accessible touch action navigates to the same NPC in the same room, not a separate game.
     await press("前往主管");
    }
-   const dialogue=root.getByRole("region",{name:"主管对话"});await dialogue.waitFor({timeout:20000});await dialogue.getByRole("heading",{name:"今天把材料弄好。"}).waitFor();await shot("dialogue");
+   const dialogue=root.getByRole("region",{name:"主管对话"});await dialogue.waitFor({timeout:20000});await dialogue.getByRole("heading",{name:"今天把材料弄好。"}).waitFor();const facing=await pos(),expected=Math.abs(760-facing.x)>Math.abs(282-facing.y)?(760<facing.x?"west":"east"):(282<facing.y?"north":"south");assert.equal(await actor.getAttribute("data-direction"),expected);await shot("dialogue");
    const locked=await pos();await page.keyboard.down("d");await page.waitForTimeout(180);await page.keyboard.up("d");assert.deepEqual(await pos(),locked);
    await dialogue.getByRole("button",{name:/具体要做哪些内容/}).click();await dialogue.getByRole("heading",{name:"整理两页会议纪要"}).waitFor();await shot("response");
    await press("自己回答");const input=root.locator("#rpg-input");await input.fill("截止期限是什么？");
