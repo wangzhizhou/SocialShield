@@ -39,6 +39,8 @@ async function submit(text) {
 }
 async function screenshot(name) {
   assert.equal(await execute("return document.documentElement.scrollWidth<=innerWidth"),true);
+  // DOM readiness can precede Safari compositor paint; wait for two frames and settle.
+  await command("POST","/execute/async",{script:"const done=arguments[arguments.length-1];requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,200)))",args:[]});
   const data=await command("GET","/screenshot");
   fs.writeFileSync(output+"/"+name+".png",Buffer.from(data,"base64"));
 }
