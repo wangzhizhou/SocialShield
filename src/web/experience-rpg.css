@@ -48,3 +48,7 @@
 .rpg-asset-status{position:absolute;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 30px);padding:14px 18px;border-radius:12px;background:#18382e;color:#fff;border:1px solid #d9e7c8;box-shadow:0 4px 12px #0005}
 .rpg-asset-status button{display:block;margin-top:8px;background:#e4f1bd;color:#203d2f;border-radius:9px}
 .rpg-player{height:117px}.rpg-shell .rpg-npc{height:131px}
+/* Keep all three backgrounds loaded in the DOM; only the active room is visible. */
+.rpg-map[hidden]{display:none!important}
+.rpg-day-progress{font-size:12px;color:#dcebd3;background:#2c5140;padding:4px 9px;border-radius:15px;font-weight:600}
+@media(max-width:700px),(pointer:coarse){.rpg-hud>div:first-child{flex-direction:row;gap:4px;max-width:62%;align-items:center}.rpg-hud small{flex-basis:100%}.rpg-day-progress{font-size:11px;padding:2px 6px}}

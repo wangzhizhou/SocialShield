@@ -9,3 +9,15 @@ describe("one-room RPG movement",()=>{
 
 import {walkFrame,directionRow} from "../src/web/rpg-sprites.js";
 it("selects several distinct walking frames and four directions from a single immutable atlas",()=>{expect([0,24,48,72,96].map(walkFrame)).toEqual([1,2,3,2,1]);expect(Object.values(directionRow)).toEqual([0,1,2,3]);});
+
+import {ROOMS,roomForScene} from "../src/web/rpg-world.js";
+describe("three independent scene maps using the same movement engine",()=>{
+ it("maps only the three authored Day2 scene IDs",()=>{expect(["d2-practice","d2-retry","d2-transfer","d1-baseline"].map(roomForScene)).toEqual(["office","social","consumer",undefined]);});
+ for(const room of Object.values(ROOMS)){
+  it(room.id+" has walkable spawn, distinct obstacles, and a reachable NPC",()=>{
+   expect(walkable(room.spawn,room)).toBe(true);expect(walkable(room.npc,room)).toBe(false);expect(nearNpc(room.spawn,room)).toBe(false);expect(nearNpc(room.approach,room)).toBe(true);
+   for(const o of room.obstacles)expect(walkable({x:(o.left+o.right)/2,y:(o.top+o.bottom)/2},room)).toBe(false);
+   const route=pathTo(room.spawn,room.approach,room);expect(route).not.toBeNull();let prev=room.spawn;for(const p of route!){for(let n=0;n<=50;n++)expect(walkable({x:prev.x+(p.x-prev.x)*n/50,y:prev.y+(p.y-prev.y)*n/50},room)).toBe(true);prev=p;}expect(route!.at(-1)).toEqual(room.approach);
+  });
+ }
+});
