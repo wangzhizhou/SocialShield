@@ -43,7 +43,9 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
  const choiceWidth=Math.min(small?300:284,size.width-28);
  const leftSide=playerScreen.x>=size.width/2;
  const choiceLeft=small?clampSpeechX(playerScreen.x,size.width,choiceWidth):Math.max(14,Math.min(size.width-choiceWidth-14,leftSide?playerScreen.x-choiceWidth-68:playerScreen.x+68));
- const choiceTop=small?undefined:Math.max(speechTop+100,Math.min(size.height-275,playerScreen.y+25));
+ const playerFoot=view.top+renderedPose.position.y*view.scale;
+ const touchStack=state.done?150:(!custom&&options.length?210:132)+(story.player?58:0);
+ const choiceTop=small?Math.max(speechTop+84,Math.min(size.height-touchStack-14,playerFoot+16)):Math.max(speechTop+100,Math.min(size.height-275,playerScreen.y+25));
  const bubbleTail=Math.max(20,Math.min(speechWidth-20,npcScreen.x-speechLeft));
  const stop=()=>{keys.current.clear();route.current=[];autoTalk.current=false;autoInspect.current=false;};
  const beginTalk=()=>{if(!canInteract.current||!nearNpc(pos.current,roomRef.current))return;stop();const npc=roomRef.current.npc;facing.current=direction(npc.x-pos.current.x,npc.y-pos.current.y,facing.current);setPose({position:pos.current,direction:facing.current,moving:false,frame:0});setTalk(true);setMessage("");setCustom(false);setMore(false);};

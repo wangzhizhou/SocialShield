@@ -89,7 +89,7 @@
 .rpg-world-object span{font-size:19px}
 .rpg-shell .rpg-journal{position:absolute;top:130px;right:18px;z-index:5;background:#24493e;color:#fff;border:1px solid #d9e7c8;border-radius:12px;font:inherit;font-size:13px;padding:7px 12px}
 .rpg-clue{background:#eaf2dd;padding:10px 12px;border-radius:10px}
-.rpg-conversation.compact .rpg-player-action{bottom:max(15px,env(safe-area-inset-bottom));top:auto!important}
+.rpg-conversation.compact .rpg-player-action{bottom:auto}
 .rpg-conversation.compact .rpg-player-action.left .rpg-player-spoken::after,.rpg-conversation.compact .rpg-player-action.right .rpg-player-spoken::after,.rpg-conversation.compact .rpg-action-choices button:first-child::after{left:var(--player-tail,50%);right:auto;top:-7px;transform:translateX(-50%) rotate(45deg);border:0;border-top:1px solid #a6b48a;border-left:1px solid #a6b48a}
 .rpg-conversation.compact .rpg-player-action .rpg-player-spoken{align-self:stretch}
 .rpg-conversation.short .rpg-player-action{bottom:7px;top:auto!important;max-height:63dvh}
@@ -104,4 +104,4 @@
 .rpg-example small{color:#d5e7ce;font-size:12px}
 @media(max-width:700px),(pointer:coarse){.rpg-shell .rpg-journal{top:126px;right:10px}.rpg-shell .rpg-action-choices button{font-size:14px;padding:6px 11px}.rpg-speaker-bubble{padding:8px 11px}}
 .rpg-player-action:has(.rpg-player-spoken) .rpg-action-choices button:first-child::after{display:none}
-@media(prefers-reduced-motion:no-preference){.rpg-speaker-bubble,.rpg-player-spoken{animation:rpg-speech-pop .13s ease-out}@keyframes rpg-speech-pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+

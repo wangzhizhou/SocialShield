@@ -45,6 +45,8 @@ fs.mkdirSync(output,{recursive:true});
    assert.equal(await dialogue.locator('[data-speaker="player"]').count(),1);
    assert.equal(await dialogue.locator(".rpg-dialog-panel").count(),0);
    const speakerBox=await dialogue.locator(".rpg-speaker-bubble").boundingBox(), actionBox=await dialogue.locator(".rpg-player-action").boundingBox();
+   assert.equal(await dialogue.locator(".rpg-speaker-bubble").evaluate(e=>getComputedStyle(e).opacity),"1");
+   if(mobile){const playerBox=await actor.boundingBox();assert.ok(actionBox.y-(playerBox.y+playerBox.height)<65,JSON.stringify({actionBox,playerBox}));}
    assert.ok(speakerBox.y+speakerBox.height<actionBox.y||speakerBox.x+speakerBox.width<actionBox.x||actionBox.x+actionBox.width<speakerBox.x,JSON.stringify({speakerBox,actionBox}));
    assert.equal(await dialogue.locator(".rpg-action-header").count(),0);
    assert.equal(await dialogue.getByRole("button",{name:"跳过",exact:true}).count(),0);
@@ -54,7 +56,7 @@ fs.mkdirSync(output,{recursive:true});
    if(!mobile){await page.setViewportSize({width:1920,height:1080});await page.waitForFunction(()=>document.querySelector(".rpg-world").getBoundingClientRect().width>=1920);await assertCover();await page.screenshot({path:output+"/1920-office-focus.png"});await page.setViewportSize(viewport);await page.waitForFunction(()=>document.querySelector(".rpg-world").getBoundingClientRect().width<1920);}
    const locked=await pos();await page.keyboard.down("d");await page.waitForTimeout(180);await page.keyboard.up("d");assert.deepEqual(await pos(),locked);
    if(mobile)await dialogue.getByRole("button",{name:/具体要做哪些内容/}).click();else await page.keyboard.press("1");await dialogue.getByRole("heading",{name:"整理两页会议纪要"}).waitFor();await shot("office-response");
-   await dialogue.getByText("“具体要做哪些内容？”",{exact:true}).waitFor();
+   await dialogue.getByText("“具体要做哪些内容？”",{exact:true}).waitFor();assert.equal(await dialogue.locator(".rpg-player-spoken").evaluate(e=>getComputedStyle(e).opacity),"1");
    await press("更多对话操作");await shot("office-more");await press("暂时离开");await root.getByRole("region",{name:"主管对话"}).waitFor({state:"detached"});
    await press("现场记录 · 1");await root.getByRole("dialog").getByText("✓ 整理两页会议纪要",{exact:true}).waitFor();
    assert.equal(await root.getByRole("dialog").getByText("今天17点前",{exact:true}).count(),0);
