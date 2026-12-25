@@ -3,18 +3,21 @@ import type {View} from "./main.js";
 import {optionsFor} from "./experience-v2.js";
 import {WORLD,SPAWN,NPC,APPROACH,camera,distance,nearNpc,move,direction,pathTo,type Direction,type Point} from "./rpg-world.js";
 import "./experience-rpg.css";
+import {SpriteAtlas,directionRow,walkFrame,preloadSprites} from "./rpg-sprites.js";
 type Props={state:View;art:Record<string,string>;busy:boolean;error:string;input:string;composing:boolean;setInput:(s:string)=>void;setComposing:(b:boolean)=>void;command:(type:string,text?:string)=>Promise<void>;restart:()=>Promise<void>};
 const keyboard:Record<string,Direction>={w:"north",arrowup:"north",s:"south",arrowdown:"south",a:"west",arrowleft:"west",d:"east",arrowright:"east"};
 const vec:Record<Direction,Point>={north:{x:0,y:-1},south:{x:0,y:1},west:{x:-1,y:0},east:{x:1,y:0}};
 const SPEED=210;
-type Pose={position:Point;direction:Direction;moving:boolean};
-const initial:Pose={position:SPAWN,direction:"north",moving:false};
+type Pose={position:Point;direction:Direction;moving:boolean;frame:number};
+const initial:Pose={position:SPAWN,direction:"north",moving:false,frame:0};
 export function RpgExperience({state,art,busy,error,input,composing,setInput,setComposing,command,restart}:Props){
  const [pose,setPose]=useState<Pose>(initial),[talk,setTalk]=useState(false),[custom,setCustom]=useState(false),[details,setDetails]=useState(false),[history,setHistory]=useState(false),[confirmExit,setConfirmExit]=useState(false),[demo,setDemo]=useState(0),[message,setMessage]=useState("");
+ const [spriteStatus,setSpriteStatus]=useState<"loading"|"ready"|"error">("loading"),[spriteRetry,setSpriteRetry]=useState(0),[npcFrame,setNpcFrame]=useState(0);
+ const walked=useRef(0),movingRef=useRef(false);
  const [size,setSize]=useState({width:1000,height:625}),[touch,setTouch]=useState(false);
  const viewport=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),pos=useRef<Point>(SPAWN),facing=useRef<Direction>("north"),keys=useRef(new Map<string,Direction>()),route=useRef<Point[]>([]),autoTalk=useRef(false);
  const phase=state.phase,practice=phase==="PRACTICE"&&state.scene?.id==="d2-practice",finished=phase==="FEEDBACK",terminal=["COMPLETED","EXITED","SKIPPED"].includes(phase);
- const canWalk=practice&&!talk&&!busy&&!confirmExit&&!details&&!history&&!state.done;
+ const canWalk=spriteStatus==="ready"&&practice&&!talk&&!busy&&!confirmExit&&!details&&!history&&!state.done;
  const active=useRef(false);active.current=canWalk;
  const canInteract=useRef(false);canInteract.current=canWalk;
  const started=useRef(false);
@@ -22,10 +25,17 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
  const view=camera(size.width,size.height,pose.position,small);
  const options=optionsFor(state),turns=state.turns??[],lastNpc=[...turns].reverse().find(x=>x.role==="npc"),lastPlayer=[...turns].reverse().find(x=>x.role==="player");
  const stop=()=>{keys.current.clear();route.current=[];autoTalk.current=false;};
- const beginTalk=()=>{if(!canInteract.current||!nearNpc(pos.current))return;stop();facing.current=direction(NPC.x-pos.current.x,NPC.y-pos.current.y,facing.current);setPose({position:pos.current,direction:facing.current,moving:false});setTalk(true);setMessage("");setCustom(false);};
+ const beginTalk=()=>{if(!canInteract.current||!nearNpc(pos.current))return;stop();facing.current=direction(NPC.x-pos.current.x,NPC.y-pos.current.y,facing.current);setPose({position:pos.current,direction:facing.current,moving:false,frame:0});setTalk(true);setMessage("");setCustom(false);};
  const approach=()=>{if(!canInteract.current)return;if(nearNpc(pos.current)){beginTalk();return;}const path=pathTo(pos.current,APPROACH);if(path){keys.current.clear();route.current=path;autoTalk.current=true;setMessage("正在前往主管身边");}else setMessage("请先移动到空旷地面");};
  const plainMove=(d:Direction,key:string)=>{if(!active.current)return;route.current=[];autoTalk.current=false;keys.current.set(key,d);facing.current=d;setMessage("");};
  const release=(key:string)=>keys.current.delete(key);
+ useEffect(()=>{let mounted=true;setSpriteStatus("loading");preloadSprites().then(()=>{if(mounted)setSpriteStatus("ready");}).catch(()=>{if(mounted)setSpriteStatus("error");});return()=>{mounted=false;};},[spriteRetry]);
+ useEffect(()=>{
+  if(!practice||confirmExit||details||history){setNpcFrame(0);return;}
+  if(talk||state.done){setNpcFrame(2);const timer=setTimeout(()=>setNpcFrame(3),1000);return()=>clearTimeout(timer);}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){setNpcFrame(0);return;}
+  const idle=[0,1,1,3,0];let i=0;setNpcFrame(idle[i]);const timer=setInterval(()=>{if(!document.hidden){i=(i+1)%idle.length;setNpcFrame(idle[i]);}},1250);return()=>clearInterval(timer);
+ },[practice,phase,talk,state.done,turns.length,confirmExit,details,history]);
  useEffect(()=>{
   const el=viewport.current;if(!el)return;
   const m=matchMedia("(pointer: coarse)");const update=()=>{setTouch(m.matches);setSize({width:el.clientWidth,height:el.clientHeight});};
@@ -47,7 +57,7 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
   const up=(ev:KeyboardEvent)=>release(ev.key.toLowerCase());
   const blur=()=>stop();const visibility=()=>{if(document.hidden)stop();};
   window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",blur);document.addEventListener("visibilitychange",visibility);
-  let frame=0,last=performance.now(),wasMoving=false;
+  let frame=0,last=performance.now();
   const tick=(now:number)=>{
    const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
    const prev=pos.current;let delta:Point={x:0,y:0};
@@ -63,9 +73,10 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
     if(delta.x||delta.y){facing.current=direction(delta.x,delta.y,facing.current);pos.current=move(prev,delta);}
     if(autoTalk.current&&!route.current.length&&nearNpc(pos.current))beginTalk();
    }
-   const moving=distance(prev,pos.current)>.05;
-   if(moving||moving!==wasMoving)setPose({position:pos.current,direction:facing.current,moving});
-   wasMoving=moving;frame=requestAnimationFrame(tick);
+   const displacement=distance(prev,pos.current),moving=displacement>.05&&active.current;
+   if(moving){walked.current+=displacement;setPose({position:pos.current,direction:facing.current,moving:true,frame:walkFrame(walked.current)});}
+   else if(movingRef.current){walked.current=0;setPose({position:pos.current,direction:facing.current,moving:false,frame:0});}
+   movingRef.current=moving;frame=requestAnimationFrame(tick);
   };frame=requestAnimationFrame(tick);
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);document.removeEventListener("visibilitychange",visibility);stop();};
  },[]);
@@ -77,7 +88,7 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
  };
  const takeStep=(d:Direction,key:string,e:React.PointerEvent<HTMLButtonElement>)=>{
   e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);plainMove(d,key);
-  if(active.current){const p=move(pos.current,{x:vec[d].x*9,y:vec[d].y*9});pos.current=p;setPose({position:p,direction:d,moving:true});}
+  if(active.current){const p=move(pos.current,{x:vec[d].x*9,y:vec[d].y*9});pos.current=p;movingRef.current=true;walked.current+=9;setPose({position:p,direction:d,moving:true,frame:walkFrame(walked.current)});}
  };
  const submit=(text:string)=>{if(!text.trim()||busy||composing)return;void command("submit",text)};
  const advance=()=>void command("advance");
@@ -87,17 +98,18 @@ export function RpgExperience({state,art,busy,error,input,composing,setInput,set
   <div ref={viewport} className="rpg-viewport">
    <div ref={world} className="rpg-world" style={{width:WORLD.width,height:WORLD.height,transform:`translate(${view.left}px,${view.top}px) scale(${view.scale})`}} onPointerDown={onGround} data-testid="rpg-world">
     <img className="rpg-map" alt="" src={art["rpg-office.webp"]} draggable={false}/>
-    <button className="rpg-npc" style={{left:NPC.x,top:NPC.y}} type="button" aria-label="主管 NPC，前往交谈" disabled={!canWalk} onPointerDown={e=>e.stopPropagation()} onClick={approach}><span>主管</span><img src={art["rpg-manager.webp"]} alt="" draggable={false}/>{canWalk&&near&&<b>E · 对话</b>}</button>
-    <div className={"rpg-player"+(pose.moving?" moving":"")} style={{left:pose.position.x,top:pose.position.y,zIndex:pose.position.y>NPC.y?4:2}} data-testid="player" data-x={pose.position.x.toFixed(1)} data-y={pose.position.y.toFixed(1)} data-direction={pose.direction}><img src={art["rpg-player-"+pose.direction+".webp"]} alt="玩家角色" draggable={false}/><span>你</span></div>
+    <button className="rpg-npc" data-npc-frame={npcFrame} style={{left:NPC.x,top:NPC.y}} type="button" aria-label="主管 NPC，前往交谈" disabled={!canWalk} onPointerDown={e=>e.stopPropagation()} onClick={approach}><span>主管</span><SpriteAtlas key={"npc-"+spriteRetry} kind="npc" row={Math.floor(npcFrame/2)} col={npcFrame%2} onFailure={()=>setSpriteStatus("error")}/>{canWalk&&near&&<b>E · 对话</b>}</button>
+    <div className={"rpg-player"+(pose.moving?" moving":"")} style={{left:pose.position.x,top:pose.position.y,zIndex:pose.position.y>NPC.y?4:2}} data-testid="player" data-x={pose.position.x.toFixed(1)} data-y={pose.position.y.toFixed(1)} data-direction={pose.direction} data-frame={pose.frame}><SpriteAtlas key={"player-"+spriteRetry} kind="player" row={directionRow[pose.direction]} col={pose.frame} onFailure={()=>setSpriteStatus("error")}/><span>你</span></div>
    </div>
    <header className="rpg-hud"><div><small>SOCIALSHIELD / 社会护盾</small><strong>第 02 天 · 职场</strong></div><div className="rpg-hud-actions">{!terminal&&!finished&&<><button disabled={busy} onClick={()=>void command(phase==="PAUSED"?"resume":"pause")}>{phase==="PAUSED"?"恢复":"暂停"}</button><button disabled={busy} onClick={()=>setConfirmExit(true)}>退出</button></>}</div></header>
    <div className="rpg-mission"><strong>{finished?"任务已结束":practice?"任务：与主管交谈":"任务：暂停与澄清"}</strong>{practice&&<span>{talk?"对话中":near?"已接近主管":"移动到主管身边"}</span>}</div>
    {!!message&&canWalk&&<div className="rpg-toast" role="status">{message}</div>}
+   {spriteStatus!=="ready"&&<div className="rpg-asset-status" role="status">{spriteStatus==="loading"?"正在加载角色动作…":<>角色素材加载失败，移动已暂停。<button onClick={()=>setSpriteRetry(i=>i+1)}>重新加载</button></>}</div>}
    {canWalk&&<><div className="rpg-controls" aria-label="移动和互动">
      <div className="rpg-dpad" aria-label="虚拟方向键">{(["north","west","south","east"] as Direction[]).map(d=><button key={d} className={d} aria-label={{north:"向上移动",south:"向下移动",west:"向左移动",east:"向右移动"}[d]} onPointerDown={e=>takeStep(d,"touch-"+d,e)} onPointerUp={()=>release("touch-"+d)} onPointerCancel={()=>release("touch-"+d)} onLostPointerCapture={()=>release("touch-"+d)}>{({north:"↑",south:"↓",west:"←",east:"→"})[d]}</button>)}</div>
      <div className="rpg-desktop-help">WASD / 方向键移动 · E 互动 · 点击地面移动</div><button className="rpg-interact" onClick={approach}>{near?"与主管交谈":"前往主管"}</button>
     </div><button className="rpg-goal" onClick={()=>setDetails(true)}>情境与目标</button></>}
-   {showIntro&&<section className="rpg-dialog-panel" aria-live="polite"><h1>{title}</h1>{phase==="READY"?<><p>今天，你需要在答应别人之前，给自己一点时间。</p><p>{state.objective}</p><p className="rpg-note">仅虚构情景模拟，不计独立能力评分。</p><button className="rpg-primary" disabled={busy} onClick={advance}>进入任务</button></>:phase==="INSTRUCTION"?<><p>{state.instruction??state.objective}</p><button className="rpg-primary" disabled={busy} onClick={advance}>继续</button></>:phase==="DEMONSTRATION"?<><p className="rpg-note">观察示例 {demo+1} / {state.demonstrations?.length??0}</p><h2>{state.demonstrations?.[demo]?.text}</h2><p>{state.demonstrations?.[demo]?.explanation}</p><button className="rpg-primary" disabled={busy} onClick={()=>{if(demo+1<(state.demonstrations?.length??0))setDemo(demo+1);else advance();}}>{demo+1<(state.demonstrations?.length??0)?"下一条":"开始探索"}</button></>:<><p>此试玩入口仅包含职场练习。其他训练请使用原课程。</p><button className="rpg-primary" disabled={busy} onClick={()=>void restart()}>重新探索</button></>}</section>}
+   {showIntro&&<section className="rpg-dialog-panel" aria-live="polite"><h1>{title}</h1>{phase==="READY"?<><p>今天，你需要在答应别人之前，给自己一点时间。</p><p>{state.objective}</p><p className="rpg-note">仅虚构情景模拟，不计独立能力评分。</p><button className="rpg-primary" disabled={busy||spriteStatus!=="ready"} onClick={advance}>进入任务</button></>:phase==="INSTRUCTION"?<><p>{state.instruction??state.objective}</p><button className="rpg-primary" disabled={busy} onClick={advance}>继续</button></>:phase==="DEMONSTRATION"?<><p className="rpg-note">观察示例 {demo+1} / {state.demonstrations?.length??0}</p><h2>{state.demonstrations?.[demo]?.text}</h2><p>{state.demonstrations?.[demo]?.explanation}</p><button className="rpg-primary" disabled={busy} onClick={()=>{if(demo+1<(state.demonstrations?.length??0))setDemo(demo+1);else advance();}}>{demo+1<(state.demonstrations?.length??0)?"下一条":"开始探索"}</button></>:<><p>此试玩入口仅包含职场练习。其他训练请使用原课程。</p><button className="rpg-primary" disabled={busy} onClick={()=>void restart()}>重新探索</button></>}</section>}
    {practice&&(talk||state.done)&&<section className="rpg-dialog-panel" aria-label="主管对话" aria-live="polite" aria-busy={busy}><div className="rpg-dialog-title"><b>{state.scene?.role??"主管"}</b><button disabled={busy} onClick={()=>setHistory(true)}>对话记录</button></div><h2>{lastNpc?.text??state.scene?.opening}</h2>{lastPlayer&&<p className="rpg-last-player">你：{lastPlayer.text}</p>}
     {state.done?<button className="rpg-primary" disabled={busy} onClick={advance}>结束对话</button>:!custom?<><div className="rpg-choices">{options.map((text,i)=><button key={text} disabled={busy} onClick={()=>submit(text)}><span>{["A","B","C"][i]}</span>{text}</button>)}</div><div className="rpg-dialog-actions"><button disabled={busy} onClick={()=>setCustom(true)}>自己回答</button><button disabled={busy} onClick={()=>void command("skip")}>跳过</button></div></>:<><label htmlFor="rpg-input">你的回应</label><textarea id="rpg-input" value={input} disabled={busy} maxLength={1000} onChange={e=>setInput(e.target.value)} onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} placeholder="输入你想说的话"/><button className="rpg-primary" disabled={busy||composing||!input.trim()} onClick={()=>submit(input)}>提交回应</button><div className="rpg-dialog-actions"><button disabled={busy} onClick={()=>{setInput("");setCustom(false);}}>返回选项</button><button disabled={busy} onClick={()=>void command("skip")}>跳过</button></div></>}
    </section>}

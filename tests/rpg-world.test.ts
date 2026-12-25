@@ -6,3 +6,6 @@ describe("one-room RPG movement",()=>{
  it("blocks furniture, wall and NPC collision",()=>{expect(pathTo(SPAWN,{x:600,y:300})).toBeNull();expect(walkable({x:100,y:200})).toBe(false);expect(move({x:508,y:300},{x:400,y:0}).x).toBeLessThan(526);expect(distance(move(SPAWN,{x:15,y:0}),SPAWN)).toBeGreaterThan(0)});
  it("supports four directions and a following touch camera without changing world coordinates",()=>{expect(direction(1,0,"north")).toBe("east");expect(direction(0,1,"west")).toBe("south");const view=camera(390,700,SPAWN,true);expect(view.scale).toBeGreaterThan(.39);expect(SPAWN.x*view.scale+view.left).toBeGreaterThan(0);expect(SPAWN.x*view.scale+view.left).toBeLessThan(390);expect(camera(1280,800,SPAWN,false).scale).toBe(1.28);});
 });
+
+import {walkFrame,directionRow} from "../src/web/rpg-sprites.js";
+it("selects several distinct walking frames and four directions from a single immutable atlas",()=>{expect([0,24,48,72,96].map(walkFrame)).toEqual([1,2,3,2,1]);expect(Object.values(directionRow)).toEqual([0,1,2,3]);});

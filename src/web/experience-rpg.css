@@ -35,3 +35,16 @@
 @media(max-width:700px),(pointer:coarse){.rpg-dpad{display:grid}.rpg-desktop-help{display:none}.rpg-hud{padding:9px 10px;gap:5px}.rpg-hud>div:first-child{flex-direction:column;gap:2px;align-items:flex-start}.rpg-hud small{font-size:10px}.rpg-hud-actions{gap:4px}.rpg-shell .rpg-hud button{font-size:12px;padding:8px}.rpg-mission{top:74px;left:10px;padding:7px 9px;max-width:70%}.rpg-mission strong{font-size:13px}.rpg-shell .rpg-goal{right:10px;top:74px;padding:7px;font-size:12px}.rpg-dialog-panel{width:calc(100% - 16px);bottom:max(8px,env(safe-area-inset-bottom));padding:12px;max-height:78dvh}.rpg-dialog-panel h1{font-size:20px}.rpg-dialog-panel h2{font-size:18px}.rpg-choices{grid-template-columns:1fr;gap:8px}.rpg-choices button{min-height:48px;padding:9px 12px}.rpg-toast{bottom:135px}.rpg-controls{left:10px;right:10px}.rpg-controls .rpg-interact{font-size:14px}}
 @media(max-height:500px){.rpg-dialog-panel{max-height:78dvh;bottom:5px}.rpg-mission,.rpg-shell .rpg-goal{top:65px}.rpg-hud{padding:5px 12px}.rpg-dialog-panel h2{font-size:17px;margin:4px 0}.rpg-dialog-panel h1{font-size:19px;margin:4px 0}}
 @media(prefers-reduced-motion:reduce){.rpg-player.moving img{animation:none}}
+
+/* Fixed-size atlas viewports. Every frame is the same already-decoded PNG;
+   movement changes clipping coordinates, never the source URL. */
+.rpg-player,.rpg-shell .rpg-npc{width:86px;height:126px;overflow:visible}
+.rpg-atlas{position:relative;flex:none;overflow:hidden;pointer-events:none;isolation:isolate}
+.rpg-atlas.player{width:78px;height:117px}
+.rpg-atlas.npc{width:98px;height:131px}
+.rpg-player .rpg-atlas img,.rpg-npc .rpg-atlas img{position:absolute;max-width:none;object-fit:fill;pointer-events:none;display:block;animation:none!important;transform:none!important}
+.rpg-player span{bottom:-4px}
+.rpg-npc b{left:80px}
+.rpg-asset-status{position:absolute;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 30px);padding:14px 18px;border-radius:12px;background:#18382e;color:#fff;border:1px solid #d9e7c8;box-shadow:0 4px 12px #0005}
+.rpg-asset-status button{display:block;margin-top:8px;background:#e4f1bd;color:#203d2f;border-radius:9px}
+.rpg-player{height:117px}.rpg-shell .rpg-npc{height:131px}

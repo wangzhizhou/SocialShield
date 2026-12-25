@@ -3,7 +3,7 @@ import React,{useEffect,useState,useRef} from "react";
 import {createRoot} from "react-dom/client";
 import "./style.css";
 import {ExperienceV2} from "./experience-v2.js";
-import {RpgExperience} from "./experience-rpg.js";
+const RpgExperience=React.lazy(()=>import("./experience-rpg.js").then(m=>({default:m.RpgExperience})));
 const art=Object.fromEntries(Object.entries(import.meta.glob("./assets/*.webp",{eager:true,query:"?url",import:"default"})).map(([path,url])=>[path.split("/").pop(),url as string]));
 type Report={mock:boolean;totalScenes:number;submitted:number;skipped:number;notice:string;skills:{skill:string;label:string;baseline:string|null;final:string|null;status:string;validSamples:number;independentScenarios:number;unassessed:number;hinted:number;safetyMarked:number}[]};
 export type View={day?:number;totalDays?:number;dayTitle?:string;assessment?:boolean;assessmentProgress?:{current:number;total:number};assessmentResults?:{skill:string;label:string;status:string;score:string|null;safetyMarked:boolean}[];report?:Report;mock:boolean;phase:string;revision:number;objective:string;instruction?:string;demonstrations?:{text:string;explanation:string}[];scene?:{id:string;family?:string;role:string;facts:string[];player_goal:string;opening:string};turns?:{role:string;text:string}[];done?:boolean;hint?:string;feedback?:string};
@@ -47,7 +47,7 @@ const legacyEnvironment=state?.scene?.id==="d2-practice"?"职场 · 工作请求
 const legacyFamily=state?.scene?.id==="d2-practice"?"workplace":state?.scene?.id==="d2-retry"?"social":state?.scene?.id==="d2-transfer"?"consumer":undefined;
 const family=state?.scene?.family??legacyFamily;
 const environment=full?({workplace:"职场 · 工作请求",social:"社交 · 人际沟通",consumer:"消费 · 服务咨询"} as Record<string,string>)[family??""]??"当前情境":legacyEnvironment;
-if(state&&state.mock&&!full&&location.hash==="#experience-rpg")return <RpgExperience state={state} art={art} busy={busy} error={error} input={input} composing={composing} setInput={setInput} setComposing={setComposing} command={cmd} restart={restart}/>;
+if(state&&state.mock&&!full&&location.hash==="#experience-rpg")return <React.Suspense fallback={<main><p>正在加载游戏场景…</p></main>}><RpgExperience state={state} art={art} busy={busy} error={error} input={input} composing={composing} setInput={setInput} setComposing={setComposing} command={cmd} restart={restart}/></React.Suspense>;
 if(state&&state.mock&&!full&&location.hash==="#experience-v2")return <ExperienceV2 key={state.scene?.id??state.phase} state={state} art={art} busy={busy} error={error} input={input} composing={composing} setInput={setInput} setComposing={setComposing} command={cmd} restart={restart}/>;
 if(deleted)return <main><header className="masthead"><div><small>SOCIALSHIELD / 社会护盾</small><h1>训练记录已删除</h1></div></header><section className="lesson deleted"><p>本次应用记录和会话已删除，无法继续使用原记录。</p><button disabled={busy} onClick={restart}>开始新训练</button><p role="alert">{error}</p></section></main>;
 return <main className={state?.scene?"in-scene":""}><header className="masthead"><div><small>SOCIALSHIELD / 社会护盾</small><h1>给自己一点时间</h1><p>{full?"第 "+String(state.day).padStart(2,"0")+" 天 · "+state.dayTitle:"第 02 天 · 暂停与澄清"}</p></div><span className="prototype">{state?.mock===false?"AI 辅助训练 · 非真实能力评价":"模拟训练 · 非真实能力评价"}</span></header>
