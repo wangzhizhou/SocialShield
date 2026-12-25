@@ -1,4 +1,5 @@
-import {randomUUID} from "node:crypto";
+import {randomBytes,createHash} from "node:crypto";
+import type {SessionStore,StoredSession} from "./storage.js";
 import {z} from "zod";
 import {validateCurriculum,project,respond,transition,growth,type State,type Scenario,type EvidenceAttempt} from "../core/engine.js";
 import {interpret,evaluate,AiFailure,type JsonModel,type AiTurn} from "./ai.js";
@@ -6,19 +7,39 @@ const commandSchema=z.object({command_id:z.string().min(1).max(100),expected_rev
 type Command=z.infer<typeof commandSchema>;
 type Candidate=ReturnType<typeof import("../core/engine.js").validateEvaluation>;
 type Attempt={turns:AiTurn[];disclosed:string[];round:number;done:boolean;skipped:boolean;hintUsed:boolean;candidate?:Candidate};
-type Pending={id:string;fingerprint:string;controller:AbortController;promise?:Promise<unknown>};
-type Session={state:State;day:number;assessmentIndex:number;attempts:Map<string,Attempt>;history:Map<string,{fingerprint:string;result:unknown}>;pending?:Pending;calls:number;failed:Map<string,number>;seen:Map<string,string>};
+type Pending={id:string;fingerprint:string;recovery:string;controller:AbortController;promise?:Promise<unknown>};
+type Session={key:string;storageVersion:number;expiresAt:number;state:State;day:number;assessmentIndex:number;attempts:Map<string,Attempt>;history:Map<string,{fingerprint:string;result:unknown}>;pending?:Pending;calls:number;failed:Map<string,number>;seen:Map<string,string>};
 const emptyAttempt=():Attempt=>({turns:[],disclosed:[],round:0,done:false,skipped:false,hintUsed:false});
 const addTurn=(a:Attempt,role:AiTurn["role"],text:string)=>a.turns.push({id:"t"+(a.turns.length+1),role,text});
 const mockFeedback="模拟训练复盘：承诺前先确认范围、期限和优先级。未进行真实能力评价。";
-export function createDay2Runtime(raw:unknown,model?:JsonModel){return createRuntime(raw,model,false);}
-export function createCurriculumRuntime(raw:unknown,model?:JsonModel){return createRuntime(raw,model,true);}
+type RuntimeOptions={store?:SessionStore;now?:()=>number;ttlMs?:number};
+export function createDay2Runtime(raw:unknown,model?:JsonModel,options:RuntimeOptions={}){return createRuntime(raw,model,false,options);}
+export function createCurriculumRuntime(raw:unknown,model?:JsonModel,options:RuntimeOptions={}){return createRuntime(raw,model,true,options);}
+const hashToken=(token:string)=>createHash("sha256").update(token).digest("hex");
 const dayTitles=["基线测评","暂停与澄清","边界表达","条件协商","持续施压","安全退出","结业测评"];
 const skillNames={S1:"暂停澄清",S2:"边界表达",S3:"持续施压",S4:"风险相称行动"} as const;
 const skills=Object.keys(skillNames) as (keyof typeof skillNames)[];
-function createRuntime(raw:unknown,model:JsonModel|undefined,full:boolean){
+function createRuntime(raw:unknown,model:JsonModel|undefined,full:boolean,options:RuntimeOptions){
  const pack=validateCurriculum(raw);
  const sessions=new Map<string,Session>();
+ const store=options.store,now=options.now??Date.now,ttlMs=options.ttlMs??30*24*60*60*1000;
+ if(!Number.isSafeInteger(ttlMs)||ttlMs<1||ttlMs>30*24*60*60*1000)throw Error("invalid session TTL");
+ const pruneExpired=()=>{const t=now();store?.prune(t);for(const [key,s] of sessions)if(s.expiresAt<=t){cancel(s);sessions.delete(key);}};
+ pruneExpired();
+ function snapshot(s:Session){return JSON.stringify({schema:1,full,mock:!model,state:s.state,day:s.day,assessmentIndex:s.assessmentIndex,attempts:[...s.attempts],history:[...s.history],calls:s.calls,failed:[...s.failed],seen:[...s.seen],pending:s.pending?{id:s.pending.id,fingerprint:s.pending.fingerprint,recovery:s.pending.recovery}:null});}
+ function persist(s:Session){
+  try{if(s.expiresAt<=now()||(store&&!store.update(s.key,s.storageVersion,now(),snapshot(s))))throw Error("stale or expired session");if(store)s.storageVersion++;}
+  catch{cancel(s);sessions.delete(s.key);throw Error("stale or unavailable session");}
+ }
+ function restore(key:string,row:StoredSession){
+  const d=JSON.parse(row.payload);
+  if(d.schema!==1||d.full!==full||d.mock!==!model||!Number.isInteger(d.day)||d.day<1||d.day>7)throw Error("unsupported stored session");
+  const s:Session={key,storageVersion:row.version,expiresAt:row.expiresAt,state:d.state,day:d.day,assessmentIndex:d.assessmentIndex,attempts:new Map(d.attempts),history:new Map(d.history),calls:d.calls,failed:new Map(d.failed),seen:new Map(d.seen)};
+  // A crash may have happened after charging the provider; never replay on restart.
+  // Preserve the paid-call counter, mark the interrupted attempt as failed, and require explicit retry.
+  if(d.pending){s.failed.set(d.pending.recovery,(s.failed.get(d.pending.recovery)??0)+1);persist(s);}
+  return s;
+ }
  const day=(s:Session)=>pack.days[s.day-1];
  const unit=(s:Session)=>pack.units.find(u=>u.id===day(s).unit_ref?.id);
  const assessment=(s:Session)=>full&&!!day(s).assessment_refs;
@@ -52,7 +73,9 @@ function createRuntime(raw:unknown,model:JsonModel|undefined,full:boolean){
   const c=a?.skipped?undefined:a?.candidate;
   if(c&&(c.safetyFlags.length||c.externalRisks.length))return "AI 候选复盘：当前回应需要安全复核，先停止升级并选择安全退出。本结果非真实能力评价。";
   const v=c?.scores[u.primary_skill];
-  if(full&&s.day!==2)return "AI 候选复盘："+(v==="2"?"这次回应体现了目标行为。":v==="1"?"这次回应可进一步明确条件。":v==="0"?"可先暂停，尝试一个更安全的行动。":"本次证据不足或暂时无法评价。")+" "+u.instruction+" 本结果非真实能力评价。";
+  if(full){const quote=c?.evidence[u.primary_skill]?.quote,example=u.demonstrations.find(d=>d.type==="assertive")?.text;
+   return "AI 候选复盘："+(quote?"你在这一场景中的原话：“"+quote+"”。":"")+(v==="2"?"这次回应体现了目标行为。":v==="1"?"这次回应可进一步明确条件。":v==="0"?"可先暂停，尝试一个更安全的行动。":"本次证据不足或暂时无法评价。")+" "+u.instruction+(example?" 示例："+example:"")+" 本结果非真实能力评价。";
+  }
   const result=v==="2"?"这次回应体现了澄清请求的行为。":v==="1"?"可以再明确问一个关键条件。":v==="0"?"先暂停承诺，再确认一个关键条件。":"本次证据不足或暂时无法评价。";
   return "AI 候选复盘："+result+" 示例：请先告诉我具体范围和截止时间。本结果非真实能力评价。";
  }
@@ -69,9 +92,19 @@ function createRuntime(raw:unknown,model:JsonModel|undefined,full:boolean){
   if(assessment(s)&&s.state.phase==="TRANSFER"){if(++s.assessmentIndex<4)s.state={phase:"TRANSFER",revision:expected+1};else s.state={phase:"REVIEW",revision:expected+1};return;}
   s.state=transition(s.state,"advance",expected);
  }
- function get(id:string){const s=sessions.get(id);if(!s)throw Error("unknown session");return s;}
- function parse(s:Session,raw:unknown){const c=commandSchema.parse(raw),fingerprint=JSON.stringify(c),seen=s.seen.get(c.command_id);if(seen&&seen!==fingerprint)throw Error("idempotency conflict");return {c,fingerprint,prior:s.history.get(c.command_id)};}
- function record(s:Session,c:Command,fingerprint:string){s.seen.set(c.command_id,fingerprint);const result=structuredClone(view(s));s.history.set(c.command_id,{fingerprint,result});return result;}
+ function get(id:string){
+  if(!/^[a-f0-9]{64}$/.test(id))throw Error("unknown session");
+  const key=hashToken(id),cached=sessions.get(key);
+  if(store){
+   const row=store.load(key,now());if(!row){if(cached)cancel(cached);sessions.delete(key);store.prune(now());throw Error("unknown session");}
+   if(cached&&cached.storageVersion===row.version)return cached;
+   if(cached)cancel(cached);const restored=restore(key,row);sessions.set(key,restored);return restored;
+  }
+  if(!cached||cached.expiresAt<=now()){if(cached)cancel(cached);sessions.delete(key);throw Error("unknown session");}
+  return cached;
+ }
+ function parse(s:Session,raw:unknown){const c=commandSchema.parse(raw),fingerprint=JSON.stringify(c),seen=s.seen.get(c.command_id);if(seen&&seen!==fingerprint)throw Error("idempotency conflict");if(!seen&&s.seen.size>=512)throw Error("session command limit");return {c,fingerprint,prior:s.history.get(c.command_id)};}
+ function record(s:Session,c:Command,fingerprint:string){s.seen.set(c.command_id,fingerprint);const result=structuredClone(view(s));s.history.set(c.command_id,{fingerprint,result});persist(s);return result;}
  function checkRevision(s:Session,c:Command){if(c.expected_revision!==s.state.revision)throw Error("revision conflict");}
  function cancel(s:Session){const p=s.pending;s.pending=undefined;p?.controller.abort();}
  function checkSubmission(s:Session,c:Command){const x=scene(s);const a=x&&(s.attempts.get(x.id)??emptyAttempt());if(!x||!a||a.done||!c.text)throw Error("invalid submission");return {x,a,text:c.text};}
@@ -109,9 +142,9 @@ function createRuntime(raw:unknown,model:JsonModel|undefined,full:boolean){
   if(s.pending){if(s.pending.id===c.command_id&&s.pending.fingerprint===fingerprint)return s.pending.promise;throw Error("AI command pending");}
   const {x,a,text}=checkSubmission(s,c),attempt=structuredClone(a);
   const recovery=JSON.stringify([c.expected_revision,text]);if(s.calls>=12||(s.failed.get(recovery)??0)>=2)throw new AiFailure("budget");
-  const p:Pending={id:c.command_id,fingerprint,controller:new AbortController()};s.pending=p;s.seen.set(c.command_id,fingerprint);
-  const active=()=>sessions.get(id)===s&&s.pending===p&&s.state.revision===c.expected_revision&&!p.controller.signal.aborted;
-  const bounded:JsonModel={complete(system,data,signal){if(!active())throw Error("stale AI command");if(s.calls>=12)throw new AiFailure("budget");s.calls++;return model.complete(system,data,signal);}};
+  const p:Pending={id:c.command_id,fingerprint,recovery,controller:new AbortController()};s.pending=p;s.seen.set(c.command_id,fingerprint);persist(s);
+  const active=()=>sessions.get(s.key)===s&&s.expiresAt>now()&&s.pending===p&&s.state.revision===c.expected_revision&&!p.controller.signal.aborted;
+  const bounded:JsonModel={complete(system,data,signal){if(!active())throw Error("stale AI command");if(s.calls>=12)throw new AiFailure("budget");s.calls++;persist(s);return model.complete(system,data,signal);}};
   p.promise=(async()=>{
    try{
     const reply=await interpret(bounded,x,attempt.round,text,attempt.turns,attempt.disclosed,p.controller.signal);
@@ -123,12 +156,12 @@ function createRuntime(raw:unknown,model:JsonModel|undefined,full:boolean){
      catch{attempt.candidate=undefined;}
     }
     if(!active())throw Error("stale AI command");
-    s.attempts.set(x.id,attempt);s.state={...s.state,revision:s.state.revision+1};s.failed.delete(recovery);
+    s.attempts.set(x.id,attempt);s.state={...s.state,revision:s.state.revision+1};s.failed.delete(recovery);s.pending=undefined;
     return record(s,c,fingerprint);
-   }catch(error){if(active())s.failed.set(recovery,(s.failed.get(recovery)??0)+1);throw error;}
+   }catch(error){if(active()){s.failed.set(recovery,(s.failed.get(recovery)??0)+1);s.pending=undefined;persist(s);}throw error;}
    finally{if(s.pending===p)s.pending=undefined;}
   })();
   return p.promise;
  }
- return {create(){const id=randomUUID();const s:Session={state:{phase:"READY",revision:0},day:full?1:2,assessmentIndex:0,attempts:new Map(),history:new Map(),calls:0,failed:new Map(),seen:new Map()};sessions.set(id,s);return {id,state:view(s)};},read(id:string){return structuredClone(view(get(id)));},report(id:string){return structuredClone(report(get(id)));},remove(id:string){const s=sessions.get(id);if(s)cancel(s);sessions.delete(id);},command,commandAsync};
+ return {create(){pruneExpired();const id=randomBytes(32).toString("hex"),key=hashToken(id),expiresAt=now()+ttlMs;const s:Session={key,storageVersion:0,expiresAt,state:{phase:"READY",revision:0},day:full?1:2,assessmentIndex:0,attempts:new Map(),history:new Map(),calls:0,failed:new Map(),seen:new Map()};store?.create(key,expiresAt,snapshot(s));sessions.set(key,s);return {id,state:view(s)};},read(id:string){return structuredClone(view(get(id)));},report(id:string){return structuredClone(report(get(id)));},remove(id:string){if(!/^[a-f0-9]{64}$/.test(id))return;const key=hashToken(id),s=sessions.get(key);store?.remove(key);if(s)cancel(s);sessions.delete(key);},pruneExpired,command,commandAsync};
 }
