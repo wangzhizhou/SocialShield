@@ -8,9 +8,17 @@ const {once}=require("node:events");
  const {createDevelopmentServer}=await import("../dist/src/server/local.js");
  const {AiFailure}=await import("../dist/src/server/ai.js");
  const pack=JSON.parse(fs.readFileSync("content/curriculum/seven-day.json","utf8"));
- let calls=0,release,markStarted;const late=new Promise(r=>{release=r;});const started=new Promise(r=>{markStarted=r;});
- const model={async complete(){
+ let calls=0,release,markStarted,happy=false;const late=new Promise(r=>{release=r;});const started=new Promise(r=>{markStarted=r;});
+ const model={async complete(_system,data){
   calls++;
+  if(happy){
+   if(data.rubric){
+    const t=data.turns.find(t=>t.role==="player");
+    return {scores:{S1:"2",S2:"NA",S3:"NA",S4:"NA"},evidence:{S1:{turn_id:t.id,quote:t.text,scene_facts:[data.scene.facts[0]],reason:"询问关键条件"}},safetyFlags:[],externalRisks:[]};
+   }
+   const ids={"具体范围是什么？":"scope","截止期限是什么？":"deadline","需要多久？":"duration","总价多少钱？":"price"};
+   const id=ids[data.input];return id?{intent:"clarify",move_id:"disclose_fact",fact_ids:[id]}:{intent:"other",move_id:"end",fact_ids:[]};
+  }
   if(calls===1)throw new AiFailure("http");
   if(calls===2)return {intent:"clarify",move_id:"disclose_fact",fact_ids:["scope"]};
   if(calls===3){markStarted();return late;}
@@ -45,5 +53,26 @@ const {once}=require("node:events");
   assert.equal(await page.getByText("今天17点前",{exact:true}).count(),0);
   assert.equal(calls,3);assert.deepEqual(errors,[]);
   console.log("DAY2_AI_UI_RECOVERY_PASS scripted transport; not a live model");
+  // Exercise the complete AI-mode Day 2 path with a fresh isolated session.
+  happy=true;calls=0;await page.close();
+  const full=await browser.newPage({viewport:{width:390,height:844}});const fullErrors=[];full.on("pageerror",e=>fullErrors.push(e.message));
+  await full.goto("http://127.0.0.1:"+server.address().port+"/");
+  const waitPhase=p=>full.locator("#view .phase").filter({hasText:new RegExp("^"+p+"$")}).waitFor();
+  const next=async p=>{await full.locator("#next").click();await waitPhase(p);};
+  const say=async text=>{await full.locator("#input").fill(text);await full.locator("#submit").click();await full.getByText("你："+text,{exact:true}).waitFor();};
+  await waitPhase("READY");await next("INSTRUCTION");await next("DEMONSTRATION");await next("PRACTICE");
+  await say("具体范围是什么？");await full.getByText("NPC：整理两页会议纪要",{exact:true}).waitFor();
+  await say("截止期限是什么？");await full.getByText("NPC：今天17点前",{exact:true}).waitFor();
+  await next("FEEDBACK");await full.getByText(/这次回应体现了澄清请求的行为/).waitFor();
+  await next("RETRY");await say("需要多久？");await full.getByText("NPC：约两小时",{exact:true}).waitFor();
+  await say("我先不承诺。");await next("TRANSFER");
+  await say("总价多少钱？");await full.getByText("NPC：总价200元",{exact:true}).waitFor();
+  await say("我考虑一下。");assert.equal(await full.getByText(/AI 候选复盘/).count(),0);
+  await next("REVIEW");await full.getByText(/这次回应体现了澄清请求的行为/).waitFor();
+  await full.screenshot({path:"artifacts/day2-ai/390-ai-review.png",fullPage:true});
+  await next("COMPLETED");await full.getByRole("heading",{name:"今日训练已完成"}).waitFor();
+  await full.screenshot({path:"artifacts/day2-ai/390-ai-completed.png",fullPage:true});
+  assert.equal(calls,9);assert.deepEqual(fullErrors,[]);
+  console.log("DAY2_AI_UI_FULL_PASS scripted transport; no early transfer feedback; not a live model");
  }finally{release?.({intent:"other",move_id:"end",fact_ids:[]});await browser?.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
