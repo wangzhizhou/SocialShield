@@ -28,3 +28,11 @@ jobs:
           npx --no-install playwright --version
           npx --no-install playwright install chromium
           node tests/day2-browser.cjs
+      - name: Upload Day 2 visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: day2-visual-evidence
+          path: artifacts/day2/*.png
+          if-no-files-found: error
+          retention-days: 14
