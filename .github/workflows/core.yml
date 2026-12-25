@@ -36,6 +36,7 @@ jobs:
           node tests/day2-browser.cjs
           node tests/day2-ai-browser.cjs
           node tests/experience-v2-browser.cjs
+          node tests/experience-rpg-browser.cjs
       - name: Seven-day curriculum browser regression
         run: |
           SOCIALSHIELD_DEV_PORT=8788 node dist/src/server/local.js > /tmp/curriculum.log 2>&1 &
@@ -75,5 +76,13 @@ jobs:
         with:
           name: day2-experience-v2
           path: artifacts/v2/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload RPG visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: day2-rpg-chromium
+          path: artifacts/rpg/*.png
           if-no-files-found: warn
           retention-days: 14

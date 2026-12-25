@@ -1,0 +1,8 @@
+import {describe,it,expect} from "vitest";
+import {SPAWN,NPC,APPROACH,pathTo,walkable,nearNpc,move,direction,camera,distance} from "../src/web/rpg-world.js";
+describe("one-room RPG movement",()=>{
+ it("spawns on a walkable tile and does not allow initiating dialogue from far away",()=>{expect(walkable(SPAWN)).toBe(true);expect(nearNpc(SPAWN)).toBe(false);expect(walkable(NPC)).toBe(false);expect(nearNpc(APPROACH)).toBe(true)});
+ it("routes around furniture to approach the manager",()=>{const route=pathTo(SPAWN,APPROACH);expect(route).not.toBeNull();expect(route!.at(-1)).toEqual(APPROACH);let prev=SPAWN;for(const p of route!){for(let n=0;n<=50;n++)expect(walkable({x:prev.x+(p.x-prev.x)*n/50,y:prev.y+(p.y-prev.y)*n/50})).toBe(true);prev=p;}});
+ it("blocks furniture, wall and NPC collision",()=>{expect(pathTo(SPAWN,{x:600,y:300})).toBeNull();expect(walkable({x:100,y:200})).toBe(false);expect(move({x:508,y:300},{x:20,y:0})).toEqual({x:508,y:300});expect(distance(move(SPAWN,{x:15,y:0}),SPAWN)).toBeGreaterThan(0)});
+ it("supports four directions and a following touch camera without changing world coordinates",()=>{expect(direction(1,0,"north")).toBe("east");expect(direction(0,1,"west")).toBe("south");const view=camera(390,700,SPAWN,true);expect(view.scale).toBeGreaterThan(.39);expect(SPAWN.x*view.scale+view.left).toBeGreaterThan(0);expect(SPAWN.x*view.scale+view.left).toBeLessThan(390);expect(camera(1280,800,SPAWN,false).scale).toBe(1.28);});
+});
