@@ -30,6 +30,7 @@ jobs:
           trap 'kill "$pid" || true; cat /tmp/day2.log' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8787/ >/dev/null
+          node scripts/p0-c-probe-selftest.mjs
           npx --no-install playwright --version
           npx --no-install playwright install chromium
           node tests/day2-browser.cjs
