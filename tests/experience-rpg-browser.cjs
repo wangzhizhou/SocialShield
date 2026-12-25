@@ -40,24 +40,39 @@ fs.mkdirSync(output,{recursive:true});
     await shot("office-touch-move");await press("前往主管");
    }
    let dialogue=root.getByRole("region",{name:"主管对话"});await dialogue.waitFor({timeout:20000});await dialogue.getByRole("heading",{name:"今天把材料弄好。"}).waitFor();await page.waitForFunction(()=>["2","3"].includes(document.querySelector(".rpg-npc").getAttribute("data-npc-frame")));assert.ok((await playerSprite.getAttribute("src"))===playerSource);const facing=await pos(),expected=Math.abs(760-facing.x)>Math.abs(282-facing.y)?(760<facing.x?"west":"east"):(282<facing.y?"north":"south");assert.equal(await actor.getAttribute("data-direction"),expected);await shot("office-dialogue");
+   assert.equal(await dialogue.locator('[data-speaker="npc"]').count(),1);
+   assert.equal(await dialogue.locator('[data-speaker="player"]').count(),1);
+   assert.equal(await dialogue.locator(".rpg-dialog-panel").count(),0);
+   const speakerBox=await dialogue.locator(".rpg-speaker-bubble").boundingBox(), actionBox=await dialogue.locator(".rpg-player-action").boundingBox();
+   assert.ok(speakerBox.y+speakerBox.height<actionBox.y||speakerBox.x+speakerBox.width<actionBox.x||actionBox.x+actionBox.width<speakerBox.x,JSON.stringify({speakerBox,actionBox}));
    const locked=await pos();await page.keyboard.down("d");await page.waitForTimeout(180);await page.keyboard.up("d");assert.deepEqual(await pos(),locked);
    await dialogue.getByRole("button",{name:/具体要做哪些内容/}).click();await dialogue.getByRole("heading",{name:"整理两页会议纪要"}).waitFor();await shot("office-response");
+   await dialogue.getByText("“具体要做哪些内容？”",{exact:true}).waitFor();
+   await press("暂时离开");await root.getByRole("region",{name:"主管对话"}).waitFor({state:"detached"});
+   await press("现场记录 · 1");await root.getByRole("dialog").getByText("✓ 整理两页会议纪要",{exact:true}).waitFor();
+   assert.equal(await root.getByRole("dialog").getByText("今天17点前",{exact:true}).count(),0);
+   await shot("office-discovered-journal");await press("返回场景");
+   await press("与主管交谈");await dialogue.getByRole("heading",{name:"整理两页会议纪要"}).waitFor();
    await press("自己回答");let input=root.locator("#rpg-input");await input.fill("截止期限是什么？");
    await press("提交回应");await dialogue.getByRole("heading",{name:"今天17点前"}).waitFor();await press("结束对话");await waitPhase("FEEDBACK");await root.getByRole("heading",{name:"职场任务已结束"}).waitFor();await shot("office-feedback");
    // Scene 2: same avatar and movement engine, role-specific map and atlas.
    await press("继续：社交重练");await waitPhase("RETRY");await assertRoom("social","朋友");assert.deepEqual(await pos(),{x:490,y:480});await shot("social-explore");
+   await root.getByRole("button",{name:"查看周末安排",exact:true}).click();await root.getByRole("dialog").getByText("朋友请你周末帮忙，但未说明时长",{exact:true}).waitFor({timeout:20000});
+   assert.equal(await root.getByRole("dialog").getByText("约两小时",{exact:true}).count(),0);await shot("social-inspect");await press("返回场景");
    await page.waitForFunction(()=>document.querySelector(".rpg-npc")?.getAttribute("data-npc-frame")==="1",{},{polling:100,timeout:6000});await shot("social-npc-idle");
    dialogue=await moveAndTalk("朋友");await dialogue.getByRole("heading",{name:"周末来帮我一下吧。"}).waitFor();await shot("social-dialogue");
    await dialogue.getByRole("button",{name:/具体是什么事情/}).click();await dialogue.getByRole("heading",{name:"帮忙整理物品"}).waitFor();
    await dialogue.getByRole("button",{name:/大概需要多久/}).click();await dialogue.getByRole("heading",{name:"约两小时"}).waitFor();await shot("social-response");await press("结束对话");
    // Scene 3: no authored choices in the independent transfer challenge.
    await waitPhase("TRANSFER");await assertRoom("consumer","商家");assert.deepEqual(await pos(),{x:490,y:480});assert.equal(npcSources.size,3);await shot("consumer-explore");
+   assert.equal(await root.locator(".rpg-world-object").count(),0);assert.equal(await root.locator(".rpg-journal").count(),0);
    dialogue=await moveAndTalk("商家");await dialogue.getByRole("heading",{name:"这个套餐很划算，先订吧。"}).waitFor();assert.equal(await dialogue.locator(".rpg-choices").count(),0);assert.equal(await dialogue.getByRole("button",{name:"返回选项",exact:true}).count(),0);await dialogue.getByText(/独立挑战：用自己的话回应/).waitFor();await shot("consumer-independent");
    input=root.locator("#rpg-input");await input.fill("总价是多少钱？");
    if(mobile){await page.setViewportSize({width:390,height:460});await root.getByRole("button",{name:"提交回应",exact:true}).scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>{const b=[...document.querySelectorAll("button")].find(e=>e.textContent==="提交回应");const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button")===b}));await page.setViewportSize(viewport);}
    await press("提交回应");await dialogue.getByRole("heading",{name:"总价200元"}).waitFor();await shot("consumer-response");await input.fill("我先考虑一下。");await press("提交回应");await press("结束对话");await waitPhase("REVIEW");await root.getByRole("heading",{name:"今日复盘"}).waitFor();await shot("review");await press("完成今日任务");await waitPhase("COMPLETED");await root.getByRole("heading",{name:"Day 2 已完成"}).waitFor();await shot("complete");
    await press("重新探索");await waitPhase("READY");await begin();
-   if(!mobile){dialogue=await moveAndTalk("主管");await press("跳过");await waitPhase("FEEDBACK");await press("继续：社交重练");await waitPhase("RETRY");await assertRoom("social","朋友");}
+   if(!mobile){dialogue=await moveAndTalk("主管");await dialogue.getByRole("button",{name:"好，我马上处理。",exact:true}).click();
+    await dialogue.getByRole("heading",{name:"对话结束，未收到新的回应。"}).waitFor();await dialogue.getByText("本次没有获得新的信息。",{exact:true}).waitFor();assert.equal(await dialogue.locator('[data-speaker="npc"]').count(),0);await shot("office-no-disclosure");await press("结束对话");await waitPhase("FEEDBACK");await press("继续：社交重练");await waitPhase("RETRY");await assertRoom("social","朋友");dialogue=await moveAndTalk("朋友");await press("跳过");await waitPhase("TRANSFER");await assertRoom("consumer","商家");}
    else {await press("暂停");await waitPhase("PAUSED");await press("继续游戏");await waitPhase("PRACTICE");await press("退出");await root.getByRole("dialog").waitFor();await press("取消");await press("退出");await press("确认退出");await waitPhase("EXITED");}
    assert.deepEqual(errors,[]);assert.deepEqual(imageFailures,[]);assert.ok((await playerSprite.getAttribute("src"))===playerSource);await page.close();console.log("RPG_DAY2_VIEWPORT_PASS",type.name(),viewport.width);
   }
