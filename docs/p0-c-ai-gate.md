@@ -15,3 +15,6 @@ P0-C is a stacked Draft based on that exact P0-B head. Only Day 2 and existing c
 Sources (provider contract): https://api-docs.deepseek.com/api/create-chat-completion/ and https://api-docs.deepseek.com/guides/json_mode/ . Model defaults to deepseek-flash; model name configurable on server, no silent fallback to another provider. JSON mode is not authorization; local validation remains mandatory.
 
 Implementation sequence: adapter contract and synthetic tests; runtime integration/recovery; authorized real-provider evidence; C gate report. Do not start P0-D until gate verified.
+
+## Internal synthetic probe
+The opt-in script `scripts/p0-c-live-probe.mjs` makes at most two bounded requests with authored fictional Day 2 text. It never prints key or raw provider output. Before running, Owner must authorize the selected provider/model and cost; set the key in the local shell or approved secret manager (not chat, source or public CI). Build with `npx --no-install tsc --outDir dist --noEmit false`; then set `SOCIALSHIELD_ALLOW_PAID_SYNTHETIC_PROBE=1` for the probe process and run `node scripts/p0-c-live-probe.mjs`. A successful response proves the provider route and local structure validation, not scoring validity. Any semantic mismatch remains a failure/pending review; no automatic retry.
