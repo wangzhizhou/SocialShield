@@ -18,6 +18,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm audit --audit-level=moderate
+      - name: Install Chinese screenshot fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          fc-match -f '%{family}\n' 'sans-serif:lang=zh-cn' | grep -i 'Noto Sans CJK'
       - name: Day 2 HTTP and browser smoke
         run: |
           npm run dev:day2 > /tmp/day2.log 2>&1 &
