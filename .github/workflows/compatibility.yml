@@ -1,0 +1,62 @@
+name: Day 2 compatibility
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Native Safari Day 2
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 > /tmp/safaridriver.log 2>&1 &
+          driver=$!
+          npm run dev:day2 > /tmp/day2.log 2>&1 &
+          server=$!
+          trap 'kill "$driver" "$server" 2>/dev/null || true; cat /tmp/safaridriver.log /tmp/day2.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/ >/dev/null && curl -fsS http://127.0.0.1:4444/status >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8787/ >/dev/null
+          curl -fsS http://127.0.0.1:4444/status >/dev/null
+          node tests/day2-safari.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: day2-native-safari
+          path: artifacts/safari/*.png
+          if-no-files-found: warn
+          retention-days: 14
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - name: Install WebKit and Chinese fonts
+        run: |
+          npx --no-install playwright install --with-deps webkit
+          sudo apt-get install -y fonts-noto-cjk
+      - name: WebKit desktop and emulated mobile Day 2
+        run: |
+          npm run dev:day2 > /tmp/day2.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/day2.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8787/ >/dev/null
+          DAY2_BROWSER=webkit DAY2_OUTPUT=artifacts/webkit node tests/day2-browser.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: day2-webkit
+          path: artifacts/webkit/*.png
+          if-no-files-found: warn
+          retention-days: 14
