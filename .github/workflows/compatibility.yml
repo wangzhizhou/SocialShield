@@ -53,6 +53,21 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8787/ >/dev/null
           DAY2_BROWSER=webkit DAY2_OUTPUT=artifacts/webkit node tests/day2-browser.cjs
+      - name: WebKit seven-day curriculum
+        run: |
+          SOCIALSHIELD_DEV_PORT=8788 node dist/src/server/local.js > /tmp/curriculum.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/curriculum.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8788/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8788/ >/dev/null
+          CURRICULUM_BROWSER=webkit CURRICULUM_OUTPUT=artifacts/curriculum-webkit node tests/curriculum-browser.cjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: curriculum-webkit
+          path: artifacts/curriculum-webkit/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v5
         if: always()
         with:
