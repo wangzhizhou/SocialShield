@@ -35,6 +35,22 @@ jobs:
           npx --no-install playwright install chromium
           node tests/day2-browser.cjs
           node tests/day2-ai-browser.cjs
+      - name: Seven-day curriculum browser regression
+        run: |
+          SOCIALSHIELD_DEV_PORT=8788 node dist/src/server/local.js > /tmp/curriculum.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/curriculum.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8788/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8788/ >/dev/null
+          node tests/curriculum-browser.cjs
+      - name: Upload curriculum visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: curriculum-visual-evidence
+          path: artifacts/curriculum/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload Day 2 visual evidence
         if: always()
         uses: actions/upload-artifact@v5

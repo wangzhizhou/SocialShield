@@ -5,7 +5,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "dev:day2": "npm run build:web && tsc --outDir dist --noEmit false && node dist/src/server/local.js",
+    "dev:day2": "npm run build:web && tsc --outDir dist --noEmit false && SOCIALSHIELD_DEV_DAY2=1 node dist/src/server/local.js",
+    "dev:curriculum": "npm run build:web && tsc --outDir dist --noEmit false && node dist/src/server/local.js",
     "build:web": "vite build --outDir dist-web"
   },
   "devDependencies": {
