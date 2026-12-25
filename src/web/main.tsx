@@ -2,22 +2,23 @@
 import React,{useEffect,useState,useRef} from "react";
 import {createRoot} from "react-dom/client";
 import "./style.css";
+import {ExperienceV2} from "./experience-v2.js";
 const art=Object.fromEntries(Object.entries(import.meta.glob("./assets/*.webp",{eager:true,query:"?url",import:"default"})).map(([path,url])=>[path.split("/").pop(),url as string]));
 type Report={mock:boolean;totalScenes:number;submitted:number;skipped:number;notice:string;skills:{skill:string;label:string;baseline:string|null;final:string|null;status:string;validSamples:number;independentScenarios:number;unassessed:number;hinted:number;safetyMarked:number}[]};
-type View={day?:number;totalDays?:number;dayTitle?:string;assessment?:boolean;assessmentProgress?:{current:number;total:number};assessmentResults?:{skill:string;label:string;status:string;score:string|null;safetyMarked:boolean}[];report?:Report;mock:boolean;phase:string;revision:number;objective:string;instruction?:string;demonstrations?:{text:string;explanation:string}[];scene?:{id:string;family?:string;role:string;facts:string[];player_goal:string;opening:string};turns?:{role:string;text:string}[];done?:boolean;hint?:string;feedback?:string};
+export type View={day?:number;totalDays?:number;dayTitle?:string;assessment?:boolean;assessmentProgress?:{current:number;total:number};assessmentResults?:{skill:string;label:string;status:string;score:string|null;safetyMarked:boolean}[];report?:Report;mock:boolean;phase:string;revision:number;objective:string;instruction?:string;demonstrations?:{text:string;explanation:string}[];scene?:{id:string;family?:string;role:string;facts:string[];player_goal:string;opening:string};turns?:{role:string;text:string}[];done?:boolean;hint?:string;feedback?:string};
 class ApiError extends Error{constructor(message:string,readonly status:number){super(message);}}
 async function api(path:string,body?:unknown):Promise<View>{const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok){const result=await r.json().catch(()=>({}));throw new ApiError(typeof result.error==="string"?result.error:"请求失败，请刷新",r.status);}return r.json();}
 const stages=[["READY","准备"],["INSTRUCTION","指导"],["DEMONSTRATION","示范"],["PRACTICE","练习"],["FEEDBACK","反馈"],["RETRY","重练"],["TRANSFER","独立测试"],["REVIEW","复盘"],["COMPLETED","完成"]];
 function App(){const [state,setState]=useState<View>();const [input,setInput]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);const [composing,setComposing]=useState(false);const [confirmDelete,setConfirmDelete]=useState(false);const [deleted,setDeleted]=useState(false);const [consent,setConsent]=useState(false);const pending=useRef<string|null>(null),sequence=useRef(0),retry=useRef<{id:string;revision:number;text:string}|null>(null);
 useEffect(()=>{api("/api/state").catch(e=>{if(e instanceof ApiError&&e.status===400)return api("/api/session",{});throw e;}).then(setState).catch(e=>setError(String(e)));},[]);
-async function cmd(type:string){
+async function cmd(type:string,choiceText?:string){
  if(!state||(type==="submit"&&composing)||pending.current&&!(state.mock===false&&pending.current==="submit"&&["skip","exit","pause"].includes(type)))return;
- const seq=++sequence.current,current=state,submit=type==="submit";
- const previous=retry.current,id=submit&&previous?.revision===current.revision&&previous.text===input?previous.id:crypto.randomUUID();
- if(submit)retry.current={id,revision:current.revision,text:input};
+ const seq=++sequence.current,current=state,submit=type==="submit",responseText=choiceText??input;
+ const previous=retry.current,id=submit&&previous?.revision===current.revision&&previous.text===responseText?previous.id:crypto.randomUUID();
+ if(submit)retry.current={id,revision:current.revision,text:responseText};
  pending.current=type;setBusy(true);setError("");
  try{
-  const result=await api("/api/command",{command_id:id,expected_revision:current.revision,type,...(submit?{text:input}:{})});
+  const result=await api("/api/command",{command_id:id,expected_revision:current.revision,type,...(submit?{text:responseText}:{})});
   if(sequence.current!==seq)return;
   setState(result);if(!["pause","resume","hint"].includes(type))setInput("");retry.current=null;
  }catch(e){
@@ -45,6 +46,7 @@ const legacyEnvironment=state?.scene?.id==="d2-practice"?"职场 · 工作请求
 const legacyFamily=state?.scene?.id==="d2-practice"?"workplace":state?.scene?.id==="d2-retry"?"social":state?.scene?.id==="d2-transfer"?"consumer":undefined;
 const family=state?.scene?.family??legacyFamily;
 const environment=full?({workplace:"职场 · 工作请求",social:"社交 · 人际沟通",consumer:"消费 · 服务咨询"} as Record<string,string>)[family??""]??"当前情境":legacyEnvironment;
+if(state&&state.mock&&!full&&location.hash==="#experience-v2")return <ExperienceV2 key={state.scene?.id??state.phase} state={state} art={art} busy={busy} error={error} input={input} composing={composing} setInput={setInput} setComposing={setComposing} command={cmd} restart={restart}/>;
 if(deleted)return <main><header className="masthead"><div><small>SOCIALSHIELD / 社会护盾</small><h1>训练记录已删除</h1></div></header><section className="lesson deleted"><p>本次应用记录和会话已删除，无法继续使用原记录。</p><button disabled={busy} onClick={restart}>开始新训练</button><p role="alert">{error}</p></section></main>;
 return <main className={state?.scene?"in-scene":""}><header className="masthead"><div><small>SOCIALSHIELD / 社会护盾</small><h1>给自己一点时间</h1><p>{full?"第 "+String(state.day).padStart(2,"0")+" 天 · "+state.dayTitle:"第 02 天 · 暂停与澄清"}</p></div><span className="prototype">{state?.mock===false?"AI 辅助训练 · 非真实能力评价":"模拟训练 · 非真实能力评价"}</span></header>
 <nav aria-label="训练进度"><ol className={"progress"+(full&&state.assessment?" assessment-progress":"")}>{visibleStages.map(([key,label],i)=><li key={key} aria-current={step===i?"step":undefined} className={i<step?"past":i===step?"current":""}>{label}</li>)}</ol></nav>

@@ -53,6 +53,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8787/ >/dev/null
           DAY2_BROWSER=webkit DAY2_OUTPUT=artifacts/webkit node tests/day2-browser.cjs
+          V2_BROWSER=webkit V2_OUTPUT=artifacts/v2-webkit node tests/experience-v2-browser.cjs
       - name: WebKit seven-day curriculum
         run: |
           SOCIALSHIELD_DEV_PORT=8788 node dist/src/server/local.js > /tmp/curriculum.log 2>&1 &
@@ -73,5 +74,12 @@ jobs:
         with:
           name: day2-webkit
           path: artifacts/webkit/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: day2-experience-v2-webkit
+          path: artifacts/v2-webkit/*.png
           if-no-files-found: warn
           retention-days: 14
