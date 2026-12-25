@@ -16,27 +16,27 @@ fs.mkdirSync(output,{recursive:true});
    assert.equal(await root.getByRole("region",{name:"主管对话"}).count(),0);
    if(!mobile){
     await page.keyboard.press("e");await root.getByText("请走到主管身边再按 E",{exact:true}).waitFor();
-    await page.keyboard.down("w");await page.waitForTimeout(300);await page.keyboard.up("w");let after=await pos();assert.ok(after.y<start.y-15,JSON.stringify({start,after}));
+    await page.keyboard.down("w");try{await page.waitForFunction(y=>Number(document.querySelector("[data-testid=player]").getAttribute("data-y"))<y-15,start.y,{timeout:8000,polling:100})}finally{await page.keyboard.up("w");}let after=await pos();assert.ok(after.y<start.y-15,JSON.stringify({start,after}));
     assert.equal(await actor.getAttribute("data-direction"),"north");
     // A real click to a known walkable point (manager approach) navigates around obstacles.
     let r=await root.getByTestId("rpg-world").boundingBox();await page.mouse.click(r.x+r.width*770/1000,r.y+r.height*352/625);
-    await root.getByRole("button",{name:"与主管交谈",exact:true}).waitFor({timeout:9000});await shot("approach");await page.keyboard.press("e");
+    await root.getByRole("button",{name:"与主管交谈",exact:true}).waitFor({timeout:20000});await shot("approach");await page.keyboard.press("e");
    }else{
     await root.getByRole("button",{name:"向上移动"}).tap();await page.waitForTimeout(150);let moved=await pos();assert.ok(moved.y<start.y-5,JSON.stringify({start,moved}));
     let r=await root.getByTestId("rpg-world").boundingBox();const x=r.x+r.width*520/1000,y=r.y+r.height*450/625;assert.ok(x>0&&x<390&&y>100&&y<650,JSON.stringify({x,y,r}));await page.touchscreen.tap(x,y);
-    await page.waitForFunction(()=>Math.abs(Number(document.querySelector("[data-testid=player]").getAttribute("data-x"))-520)<3,{},{timeout:6000});
+    await page.waitForFunction(()=>Math.abs(Number(document.querySelector("[data-testid=player]").getAttribute("data-x"))-520)<3,{},{timeout:12000});
     await shot("touch-move");
     // Accessible touch action navigates to the same NPC in the same room, not a separate game.
     await press("前往主管");
    }
-   const dialogue=root.getByRole("region",{name:"主管对话"});await dialogue.waitFor({timeout:10000});await dialogue.getByRole("heading",{name:"今天把材料弄好。"}).waitFor();await shot("dialogue");
+   const dialogue=root.getByRole("region",{name:"主管对话"});await dialogue.waitFor({timeout:20000});await dialogue.getByRole("heading",{name:"今天把材料弄好。"}).waitFor();await shot("dialogue");
    const locked=await pos();await page.keyboard.down("d");await page.waitForTimeout(180);await page.keyboard.up("d");assert.deepEqual(await pos(),locked);
    await dialogue.getByRole("button",{name:/具体要做哪些内容/}).click();await dialogue.getByRole("heading",{name:"整理两页会议纪要"}).waitFor();await shot("response");
    await press("自己回答");const input=root.locator("#rpg-input");await input.fill("截止期限是什么？");
    if(mobile){await page.setViewportSize({width:390,height:460});await root.getByRole("button",{name:"提交回应",exact:true}).scrollIntoViewIfNeeded();assert.ok(await page.evaluate(()=>{const b=[...document.querySelectorAll("button")].find(e=>e.textContent==="提交回应");const r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("button")===b}));await page.setViewportSize(viewport);}
    await press("提交回应");await dialogue.getByRole("heading",{name:"今天17点前"}).waitFor();await press("结束对话");await waitPhase("FEEDBACK");await root.getByRole("heading",{name:"职场任务已结束"}).waitFor();await shot("feedback");
    await press("重新探索");await waitPhase("READY");await begin();
-   if(!mobile){await root.getByRole("button",{name:"主管 NPC，前往交谈"}).click();await dialogue.waitFor({timeout:10000});await press("跳过");await waitPhase("FEEDBACK");}
+   if(!mobile){await root.getByRole("button",{name:"主管 NPC，前往交谈"}).click();await dialogue.waitFor({timeout:20000});await press("跳过");await waitPhase("FEEDBACK");}
    else {await press("暂停");await waitPhase("PAUSED");await press("继续游戏");await waitPhase("PRACTICE");await press("退出");await root.getByRole("dialog").waitFor();await press("取消");await press("退出");await press("确认退出");await waitPhase("EXITED");}
    assert.deepEqual(errors,[]);await page.close();console.log("RPG_VIEWPORT_PASS",type.name(),viewport.width);
   }

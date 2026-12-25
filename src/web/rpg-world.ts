@@ -24,8 +24,13 @@ export function walkable(p:Point){
 }
 export function move(p:Point,delta:Point):Point{
  let nx=p.x,ny=p.y;
- if(walkable({x:nx+delta.x,y:ny}))nx+=delta.x;
- if(walkable({x:nx,y:ny+delta.y}))ny+=delta.y;
+ // Substep even long frames so collision cannot tunnel through furniture or NPC.
+ const steps=Math.max(1,Math.ceil(Math.max(Math.abs(delta.x),Math.abs(delta.y))/4));
+ for(let i=0;i<steps;i++){
+  const dx=delta.x/steps,dy=delta.y/steps;
+  if(walkable({x:nx+dx,y:ny}))nx+=dx;
+  if(walkable({x:nx,y:ny+dy}))ny+=dy;
+ }
  return {x:nx,y:ny};
 }
 export function direction(dx:number,dy:number,current:Direction):Direction{
