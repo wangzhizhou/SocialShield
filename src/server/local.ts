@@ -8,7 +8,7 @@ const server=createServer(async(req,res)=>{
  const json=(status:number,value:unknown)=>{res.writeHead(status,{"Content-Type":"application/json; charset=utf-8"});res.end(JSON.stringify(value));};
  try{
  if(req.method==="GET"&&req.url==="/"){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});res.end(html);return;}
- if(req.method==="GET"&&/^\/assets\/[a-zA-Z0-9_.-]+\.(js|css)$/.test(req.url??"")){res.writeHead(200,{"Content-Type":req.url!.endsWith(".css")?"text/css":"text/javascript"});res.end(readFileSync("dist-web"+req.url));return;}
+ if(req.method==="GET"&&/^\/assets\/[a-zA-Z0-9_.-]+\.(js|css|webp)$/.test(req.url??"")){res.writeHead(200,{"Content-Type":req.url!.endsWith(".css")?"text/css":req.url!.endsWith(".webp")?"image/webp":"text/javascript"});res.end(readFileSync("dist-web"+req.url));return;}
  if(req.method!=="GET"&&req.headers.origin!=="http://127.0.0.1:8787"){json(403,{error:"origin rejected"});return;}
  const id=req.headers.cookie?.match(/(?:^|; )ss=([a-f0-9-]+)/)?.[1]??"";
  if(req.method==="POST"&&req.url==="/api/session"){if(id)runtime.remove(id);const s=runtime.create();res.setHeader("Set-Cookie","ss="+s.id+"; HttpOnly; SameSite=Strict; Path=/");json(201,s.state);return;}
