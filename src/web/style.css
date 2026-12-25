@@ -6,3 +6,7 @@
 
 /* Decorative art within the frozen scene container. */
 .scene{position:relative;overflow:hidden;isolation:isolate;justify-content:space-between}.scene-bg,.scene-npc{position:absolute;pointer-events:none}.scene-bg{inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.scene-npc{bottom:0;left:50%;transform:translateX(-50%);height:100%;max-width:100%;object-fit:contain;z-index:-1}.scene-label,.scene strong{background:#193c35e8;color:white;padding:3px 9px;border-radius:6px;position:relative}.scene strong{align-self:flex-end}
+
+/* Final Day 2 polish: preserve the existing flow and controls. */
+.completion{padding:20px;background:#f1f5f2;border-radius:12px}.completion h2{margin-top:0}.completion h3{font-size:16px}.scene-label,.scene strong{background:#193c35}button{min-width:44px}textarea{color:#20352f;background:#fff}textarea::placeholder{color:#52645a;opacity:1}
+@media(max-width:600px){.progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.progress li{text-align:center}.in-scene .scene{min-height:148px}.scene-npc{height:100%}}
