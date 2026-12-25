@@ -10,7 +10,6 @@ fs.mkdirSync(output,{recursive:true});
   await page.goto(base);
   await page.locator("#view .phase").waitFor();
   const state=async()=>{const r=await page.request.get(base+"/api/state");assert.equal(r.status(),200);return r.json();};
-  const ready=async()=>{await page.waitForFunction(()=>document.querySelector("#view").getAttribute("aria-busy")==="false");};
   const action=async(id,previous)=>{await page.locator(id).click();await page.waitForFunction(()=>document.querySelector("#view").getAttribute("aria-busy")==="false");const v=await state();assert.ok(v.revision>previous.revision,JSON.stringify(v));return v;};
   const capture=async(name)=>{await page.evaluate(()=>document.fonts.ready);const ok=await page.evaluate(()=>{const buttons=[...document.querySelectorAll("button:not(:disabled):not([hidden]),textarea:not([hidden]):not(:disabled)")];return document.documentElement.scrollWidth<=window.innerWidth&&buttons.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44;});});assert.equal(ok,true,"overflow or small control "+name);await page.screenshot({path:output+"/"+viewport.width+"-"+name+".png",fullPage:true});};
   let v=await state(),seen=new Set(),dayReady=new Set(),paused=false,skipped=false,steps=0;
@@ -18,6 +17,7 @@ fs.mkdirSync(output,{recursive:true});
   while(!(v.day===7&&v.phase==="COMPLETED")){
    assert.ok(++steps<150);
    assert.equal(await page.locator(".curriculum-progress [aria-current=step]").innerText(),"D"+v.day);
+   assert.equal(await page.locator(".progress li").count(),v.assessment?4:9);
    if(v.phase==="READY"&&!dayReady.has(v.day)){dayReady.add(v.day);await capture("d"+v.day+"-ready");}
    if(v.scene){
     const scene=v.scene.id,first=!seen.has(scene);seen.add(scene);
