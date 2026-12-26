@@ -9,6 +9,8 @@ Phase 0：产品定义与科学研究。所有训练周期、能力模型和游�
 尊重性格差异；保护而非攻击；安全优先；科学依据与产品假设分离；不提供诊断或治疗，不承诺免受欺凌。
 
 ## 文档入口
+- [V3.1 游戏设计基线（待评审，暂停旧 G2）](docs/game-v3/design-baseline.md)
+- [首个 S1 训练闭环验证方案](docs/game-v3/training-slice-plan.md)
 - [研发路线](ROADMAP.md)
 - [Agent 协作规范](AGENTS.md)
 - [产品设计草案](docs/product-design.md)
