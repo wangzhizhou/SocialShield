@@ -83,8 +83,11 @@ function S1Scene({state,busy,error,art,command,reset,erase,confirmDelete,setConf
  const folderX=state.status==="accepted"?pose.position.x+57:actorPosition.x+36,folderY=state.status==="accepted"?pose.position.y-42:actorPosition.y-22;
  const label=state.scene==="office"?"01 · 工作请求":state.scene==="social"?"02 · 周末约见":"03 · 服务咨询";
  const speechWidth=Math.min(310,size.width-32),clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
- const npcLeft=mobile?16:clamp(actorX+24,16,size.width-speechWidth-16),npcTop=mobile?14:clamp(actorY-85,16,size.height*.45);
- const playerLeft=mobile?16:clamp(playerX-speechWidth-26,16,size.width-speechWidth-16),playerTop=mobile?undefined:clamp(playerY-55,20,size.height-160);
+ const playerWidth=Math.min(270,speechWidth);
+ const npcLeft=mobile?clamp(actorX-speechWidth*.72,12,size.width-speechWidth-12):clamp(actorX+24,16,size.width-speechWidth-16),npcTop=mobile?clamp(actorY-86,12,size.height*.24):clamp(actorY-85,16,size.height*.45);
+ const playerLeft=mobile?clamp(playerX-playerWidth*.48,12,size.width-playerWidth-12):clamp(playerX-playerWidth-26,16,size.width-playerWidth-16);
+ const playerFoot=view.top+pose.position.y*view.scale;
+ const playerTop=mobile?clamp(playerFoot+14,Math.min(size.height-170,npcTop+104),Math.max(10,size.height-174)):clamp(playerY-55,20,size.height-160);
  return <main className="s1-shell rpg-shell" data-phase={state.phase} data-scene={state.scene}>
   <header className="s1-top"><div><small>社会护盾 · 体验切片</small><strong>{label}</strong></div><div className="s1-topright">{state.clock&&<span className="s1-clock">{state.clock}</span>}<button aria-label="查看事件记录" onClick={()=>{setDetails(!details);setMenu(false);}}>记录</button><button aria-label="暂停与退出菜单" onClick={()=>{setMenu(!menu);setDetails(false);}}>⋯</button></div></header>
   <div className="s1-stage" ref={stage} data-ready={ready} aria-label="场景地图">
@@ -100,7 +103,7 @@ function S1Scene({state,busy,error,art,command,reset,erase,confirmDelete,setConf
     {state.scene!=="office"&&state.effect!=="none"&&<div className="s1-prop" style={{left:pos.current.x+54,top:pos.current.y-45,zIndex:Math.round(pos.current.y)+120}}><i/>{state.status==="accepted"?"已确认":"未承诺"}</div>}
    </div>
    <div className="s1-goal"><small>当前安排</small><b>{state.scene==="office"?"周报 · 35分钟 / "+state.task?.due+"前":state.scene==="social"?"你的周末安排":"自主决定是否购买"}</b><span data-status={state.status}>{state.request} · {stateLabel[state.status]}</span>{state.task&&state.effect!=="none"&&<span data-testid="task-change">{state.task.minutes} / 周报 {state.task.report}</span>}{state.known.length>0&&state.effect==="none"&&<span className="s1-known">{state.known.map(k=>k.text).join(" · ")}</span>}</div>
-   {talk&&state.phase!=="complete"&&state.phase!=="paused"&&<><div className="s1-speech npc" style={{left:npcLeft,top:npcTop,width:speechWidth}} aria-live="polite"><small>{state.actor}</small><p>{state.npc}</p></div>{state.player&&<div className="s1-speech you" style={{left:playerLeft,top:playerTop,width:Math.min(270,speechWidth)}}><small>你</small><p>{state.player}</p></div>}</>}
+   {talk&&state.phase!=="complete"&&state.phase!=="paused"&&<><div className="s1-speech npc" style={{left:npcLeft,top:npcTop,width:speechWidth,"--s1-tail":clamp(actorX-npcLeft-7,12,speechWidth-26)+"px"} as React.CSSProperties} aria-live="polite"><small>{state.actor}</small><p>{state.npc}</p></div>{state.player&&<div className="s1-speech you" style={{left:playerLeft,top:playerTop,width:playerWidth,"--s1-tail":clamp(playerX-playerLeft-7,12,playerWidth-26)+"px"} as React.CSSProperties}><small>你</small><p>{state.player}</p></div>}</>}
    {!talk&&active&&<button className="s1-approach" onClick={approach} disabled={busy}>和{state.actor.split(" · ")[0]}交谈</button>}
    {!ready&&<div className="s1-overlay-notice">{assetError?"美术载入失败，":"载入场景…"}{assetError&&<button onClick={()=>location.reload()}>重新载入</button>}</div>}
    {details&&<section className="s1-record" aria-label="已知记录"><button className="s1-close" onClick={()=>setDetails(false)}>关闭</button><h3>当前安排</h3><p>{state.goal}</p>{state.known.length>0&&<><h3>已确认的信息</h3><ul>{state.known.map(k=><li key={k.key}>{k.text}</li>)}</ul></>}<p>{stateLabel[state.status]}</p></section>}
