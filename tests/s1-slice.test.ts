@@ -13,7 +13,7 @@ describe("B1 S1 event authority, observations and isolation",()=>{
   expect(act("help").help).toBeTruthy();expect(act("pause").phase).toBe("paused");expect(act("resume")).toMatchObject({status:"requested",phase:"event"});
  });
  it("accepting before clarification adds real task and preserves original deadline; work order computes late delivery",()=>{
-  const {act,read}=setup();expect(act("accept")).toMatchObject({status:"accepted",task:{due:"16:50",minutes:"已接 · 17:00前"},effect:"received"});
+  const {act,read}=setup();expect(act("accept")).toMatchObject({status:"accepted",task:{due:"16:50",minutes:"已接 · 30分钟 / 17:00前"},effect:"received"});
   expect(act("work_minutes")).toMatchObject({phase:"debrief",clock:"17:15",task:{due:"16:50",report:"17:15 交付 · 迟于原期限",minutes:"16:40 交付"}});
   expect(read().feedback).toContain("还存在未确认");expect(read().outcome).toContain("迟交25分钟");
  });

@@ -38,7 +38,9 @@ function S1Scene({state,busy,error,art,command,reset,erase,confirmDelete,setConf
  const active=state.phase==="event"||state.phase==="offer",canWalk=active&&!busy&&!menu&&!sample&&!details&&ready;
  const allow=useRef(canWalk);allow.current=canWalk;
  const mobile=size.width<680,view=camera(size.width,size.height,pose.position,mobile,talk?room.npc:undefined);
- const actorX=view.left+room.npc.x*view.scale,actorY=view.top+(room.npc.y-135)*view.scale;
+ const departed=state.phase==="debrief"&&state.effect==="returned";
+ const actorPosition=departed?{x:room.npc.x+(state.scene==="consumer"?-40:40),y:room.npc.y+12}:room.npc;
+ const actorX=view.left+actorPosition.x*view.scale,actorY=view.top+(actorPosition.y-135)*view.scale;
  const playerX=view.left+pose.position.x*view.scale,playerY=view.top+(pose.position.y-118)*view.scale;
  const stop=()=>{route.current=[];pressed.current.clear();autoTalk.current=false;};
  function approach(){
@@ -78,7 +80,7 @@ function S1Scene({state,busy,error,art,command,reset,erase,confirmDelete,setConf
  const wanted=state.phase==="event"&&state.status==="requested"?["accept",choices.find(x=>x.id==="negotiate")?.id??choices.find(x=>x.id.startsWith("ask_"))?.id,"defer","decline"]:choices.slice(0,4).map(c=>c.id);
  const primary=choices.filter(c=>wanted.includes(c.id)),secondary=choices.filter(c=>!wanted.includes(c.id));
  const has=(id:SliceCommand["action"])=>state.choices.some(c=>c.id===id);
- const folderX=state.status==="accepted"?pose.position.x+57:room.npc.x+36,folderY=state.status==="accepted"?pose.position.y-42:room.npc.y-22;
+ const folderX=state.status==="accepted"?pose.position.x+57:actorPosition.x+36,folderY=state.status==="accepted"?pose.position.y-42:actorPosition.y-22;
  const label=state.scene==="office"?"01 · 工作请求":state.scene==="social"?"02 · 周末约见":"03 · 服务咨询";
  const speechWidth=Math.min(310,size.width-32),clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
  const npcLeft=mobile?16:clamp(actorX+24,16,size.width-speechWidth-16),npcTop=mobile?14:clamp(actorY-85,16,size.height*.45);
@@ -88,7 +90,7 @@ function S1Scene({state,busy,error,art,command,reset,erase,confirmDelete,setConf
   <div className="s1-stage" ref={stage} data-ready={ready} aria-label="场景地图">
    <div className="rpg-world s1-world" ref={world} style={{width:WORLD.width,height:WORLD.height,transform:"translate("+view.left+"px,"+view.top+"px) scale("+view.scale+")"}} onPointerDown={ground}>
     <img ref={map} className="rpg-map" src={art[room.map]} alt="" draggable={false}/>
-    <button className="rpg-npc s1-actor" aria-label={"与"+state.actor+"交谈"} onPointerDown={e=>e.stopPropagation()} onClick={approach} style={{left:room.npc.x,top:room.npc.y,zIndex:Math.round(room.npc.y)}} disabled={!active||busy}>
+    <button className={"rpg-npc s1-actor"+(departed?" departing":"")} aria-label={"与"+state.actor+"交谈"} onPointerDown={e=>e.stopPropagation()} onClick={approach} style={{left:actorPosition.x,top:actorPosition.y,zIndex:Math.round(actorPosition.y)}} disabled={!active||busy}>
      <SpriteAtlas kind={room.id} row={Math.floor(npcFrame/2)} col={npcFrame%2} label={state.actor} onFailure={()=>setAssetError(true)}/><span>{state.actor}</span>
     </button>
     <div className={"rpg-player"+(pose.moving?" moving":"")} style={{left:pose.position.x,top:pose.position.y,zIndex:Math.round(pose.position.y)}} data-moving={pose.moving} data-direction={pose.direction}>
@@ -97,7 +99,7 @@ function S1Scene({state,busy,error,art,command,reset,erase,confirmDelete,setConf
     {state.scene==="office"&&state.effect!=="none"&&<div className={"s1-prop "+state.effect} aria-label="纪要材料位置" style={{left:folderX,top:folderY,zIndex:Math.round(folderY)+120}}><i/>{state.effect==="worked"?"已交付":state.status==="accepted"?"你的材料":"主管安排"}</div>}
     {state.scene!=="office"&&state.effect!=="none"&&<div className="s1-prop" style={{left:pos.current.x+54,top:pos.current.y-45,zIndex:Math.round(pos.current.y)+120}}><i/>{state.status==="accepted"?"已确认":"未承诺"}</div>}
    </div>
-   <div className="s1-goal"><small>当前安排</small><b>{state.scene==="office"?"周报 · "+state.task?.due+"前":state.scene==="social"?"你的周末安排":"自主决定是否购买"}</b><span data-status={state.status}>{state.request} · {stateLabel[state.status]}</span>{state.task&&state.effect!=="none"&&<span data-testid="task-change">{state.task.minutes} / 周报 {state.task.report}</span>}</div>
+   <div className="s1-goal"><small>当前安排</small><b>{state.scene==="office"?"周报 · 35分钟 / "+state.task?.due+"前":state.scene==="social"?"你的周末安排":"自主决定是否购买"}</b><span data-status={state.status}>{state.request} · {stateLabel[state.status]}</span>{state.task&&state.effect!=="none"&&<span data-testid="task-change">{state.task.minutes} / 周报 {state.task.report}</span>}{state.known.length>0&&state.effect==="none"&&<span className="s1-known">{state.known.map(k=>k.text).join(" · ")}</span>}</div>
    {talk&&state.phase!=="complete"&&state.phase!=="paused"&&<><div className="s1-speech npc" style={{left:npcLeft,top:npcTop,width:speechWidth}} aria-live="polite"><small>{state.actor}</small><p>{state.npc}</p></div>{state.player&&<div className="s1-speech you" style={{left:playerLeft,top:playerTop,width:Math.min(270,speechWidth)}}><small>你</small><p>{state.player}</p></div>}</>}
    {!talk&&active&&<button className="s1-approach" onClick={approach} disabled={busy}>和{state.actor.split(" · ")[0]}交谈</button>}
    {!ready&&<div className="s1-overlay-notice">{assetError?"美术载入失败，":"载入场景…"}{assetError&&<button onClick={()=>location.reload()}>重新载入</button>}</div>}

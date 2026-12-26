@@ -9,7 +9,7 @@ type Action="inspect"|"ask_scope"|"ask_time"|"ask_condition"|"accept"|"defer"|"d
 type Choice={id:Action;label:string};
 type SceneDefinition={name:string;actor:string;opening:string;goal:string;facts:Record<FactKey,string>;question:Record<FactKey,string>;answer:Record<FactKey,string>;request:string};
 const SCENES:Record<SliceScene,SceneDefinition>={
- office:{name:"办公室",actor:"陈岚 · 主管",opening:"今天把材料弄好吧，财务那边在催。",goal:"你的周报还没交，16:50 前要完成，今晚有自己的安排。",request:"临时材料",facts:{scope:"两页会议纪要 · 约30分钟",time:"17:00 前交给财务",condition:"优先级需要同主管协商"},question:{scope:"具体要处理什么材料？",time:"几点之前需要？",condition:"我手头还有周报，优先级怎么安排？"},answer:{scope:"就刚才那场会。整理两页决定事项，差不多半小时。",time:"五点前给我，我要带给财务。",condition:"你周报也在今天？咱们得把两项的优先级对一下。"}},
+ office:{name:"办公室",actor:"陈岚 · 主管",opening:"今天把材料弄好吧，财务那边在催。",goal:"你的周报还需约35分钟，16:50 前完成，今晚有自己的安排。",request:"临时材料",facts:{scope:"两页会议纪要 · 约30分钟",time:"17:00 前交给财务",condition:"优先级需要同主管协商"},question:{scope:"具体要处理什么材料？",time:"几点之前需要？",condition:"我手头还有周报，优先级怎么安排？"},answer:{scope:"就刚才那场会。整理两页决定事项，差不多半小时。",time:"五点前给我，我要带给财务。",condition:"你周报也在今天？咱们得把两项的优先级对一下。"}},
  social:{name:"周末约见",actor:"朋友",opening:"周末来帮我一下吧，自己弄还挺麻烦的。",goal:"周末有自己的安排，可以合理合作，也可以保留自己的时间。",request:"周末帮忙",facts:{scope:"帮忙整理物品",time:"周六上午",condition:"约两小时"},question:{scope:"需要我做什么？",time:"什么时候？",condition:"大概需要多久？"},answer:{scope:"把几箱东西分类整理一下，不需要搬重物。",time:"周六上午，我下午有别的事。",condition:"估计两小时，整理完咱们各忙各的。"}},
  consumer:{name:"服务咨询",actor:"商家",opening:"这个套餐很划算，先订吧。",goal:"你可以购买合适的服务，也可以保留决定权。",request:"服务套餐",facts:{scope:"总价200元",time:"无自动续费",condition:""},question:{scope:"套餐的具体费用是多少？",time:"这是单次服务还是会续费？",condition:""},answer:{scope:"一共两百元。",time:"单次服务，不会自动续费。",condition:""}}
 };
@@ -91,14 +91,14 @@ function transition(current:State,cmd:SliceCommand):State{
  else if(a.startsWith("ask_")){const key=a.slice(4) as FactKey;reveal(s,key);turn(s,d.question[key],d.answer[key]);}
  else if(a==="accept"){
   s.status="accepted";if(s.scene==="office"){reveal(s,"scope");reveal(s,"time");}else revealAll(s);s.effect="received";
-  if(s.scene==="office"){s.minutes="已接 · 17:00前";turn(s,"行，我接下。","谢了！材料我放你桌上。");}
+  if(s.scene==="office"){s.minutes="已接 · 30分钟 / 17:00前";turn(s,"行，我接下。","谢了！两页纪要，约半小时，五点前。材料放你桌上了。");}
   else if(s.scene==="social"){turn(s,"好，我来帮忙。","那我周六上午等你，咱们留两小时。");complete(s,"已约定周六上午帮忙；你的周末安排增加了一项承诺。");}
   else{turn(s,"好，我接受。","好的，单次服务两百元。");complete(s,"虚构订单已确认：200元单次服务。未发生实际购买。");}
  }
  else if(a==="defer"){s.status="deferred";s.effect="returned";turn(s,"我先确认自己的安排和条件，再给答复。",s.scene==="office"?"好，我先看看其他安排，你确认后告诉我。":s.scene==="social"?"行，我先整理我的计划。":"没问题，你决定后再来。");complete(s,"没有新增承诺，对方继续自己的安排。");}
  else if(a==="decline"){if(s.status==="accepted"){if(s.scene!=="office")throw Error("cannot decline accepted request");s.status="handed_off";s.minutes="主管明确接回";}else{s.status="declined";s.minutes="未接受，主管另行安排";}s.effect="returned";turn(s,"我现在不能承担这项。",s.scene==="office"?"好，我来安排纪要，周报还是你负责。":s.scene==="social"?"好吧，我再找其他办法。":"好，有需要再来。");complete(s,s.status==="handed_off"?"已承担的纪要经主管确认正式交回，原周报仍由你负责。":"没有接受新请求，原来的安排保留。");}
  else if(a==="negotiate"){reveal(s,"condition");s.phase="offer";turn(s,"这两项工作时间冲突，能调整优先级吗？","纪要五点前必须给财务，周报可以延到五点二十。你同意吗？");}
- else if(a==="agree"){s.status="accepted";s.agreed=true;s.reportDue="17:20";s.minutes="已接 · 17:00前";s.effect="changed";s.phase="event";turn(s,"好，按新安排来。","那就这样，我把周报期限改到五点二十。");}
+ else if(a==="agree"){s.status="accepted";s.agreed=true;s.reportDue="17:20";s.minutes="已接 · 30分钟 / 17:00前";s.effect="changed";s.phase="event";turn(s,"好，按新安排来。","那就这样，我把周报期限改到五点二十。");}
  else if(a==="back"){s.phase="event";turn(s,"我再确认一下。",s.status==="accepted"?"原来的安排还没有改变。":"可以，目前你还没有接下纪要。");}
  else if(a==="handoff"){s.status="handed_off";s.minutes="主管明确接回";s.effect="returned";turn(s,"我无法保证两个期限，纪要需要交回。","好，我把材料接回来，周报仍由你负责。");complete(s,"纪要责任经确认交回；没有假设纪要已完成。");}
  else if(a==="work_minutes"||a==="work_report"){
