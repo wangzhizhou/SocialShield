@@ -7,6 +7,7 @@ import {isIP} from "node:net";
 import {join} from "node:path";
 import {createDay2Runtime,createCurriculumRuntime} from "./day2.js";
 import {createDeepSeekModel,AiFailure} from "./ai.js";
+import {createSocialSandbox} from "./social-sandbox.js";
 import {createS1Slice} from "./s1-slice.js";
 import {SqliteSessionStore} from "./storage.js";
 type ServerConfig={origin?:string;tls?:HttpsOptions;accessSecret?:string;s1Slice?:boolean};
@@ -14,6 +15,7 @@ const digest=(value:string)=>createHash("sha256").update(value).digest();
 export function createDevelopmentServer(runtime:ReturnType<typeof createDay2Runtime>,html:string,config:ServerConfig={}){
  const secure=!!config.tls;
  const slice=config.s1Slice?createS1Slice():undefined;
+ const sandbox=config.s1Slice?createSocialSandbox():undefined;
  if(config.origin){const u=new URL(config.origin);if(u.protocol!==(secure?"https:":"http:")||u.username||u.password||u.pathname!=="/"||u.search||u.hash)throw Error("invalid internal origin");}
  if(config.accessSecret!==undefined&&config.accessSecret.length<24)throw Error("internal access secret must be at least 24 characters");
  const accessDigest=config.accessSecret?digest("socialshield:"+config.accessSecret):undefined;
@@ -34,17 +36,18 @@ export function createDevelopmentServer(runtime:ReturnType<typeof createDay2Runt
    }
    if(req.method==="GET"&&req.url==="/"){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});res.end(html);return;}
    if(req.method==="GET"&&/^\/assets\/[a-zA-Z0-9_.-]+\.(js|css|webp)$/.test(req.url??"")){res.writeHead(200,{"Content-Type":req.url!.endsWith(".css")?"text/css":req.url!.endsWith(".webp")?"image/webp":"text/javascript"});res.end(readFileSync("dist-web"+req.url));return;}
-   if(req.url?.startsWith("/api/s1/")){
-    if(!slice){json(404,{error:"体验入口尚未启用"});return;}
-    const sid=req.headers.cookie?.match(/(?:^|; )ss_s1=([a-f0-9]{64})(?:;|$)/)?.[1]??"";
-    const sliceCookie=(value:string,maxAge:number)=>"ss_s1="+value+"; HttpOnly; SameSite=Strict; Path=/api/s1; Max-Age="+maxAge+(secure?"; Secure":"");
-    if(req.method==="POST"&&req.url==="/api/s1/session"){if(sid)slice.remove(sid);const session=slice.create();res.setHeader("Set-Cookie",sliceCookie(session.id,3600));json(201,session.state);return;}
-    if(req.method==="DELETE"&&req.url==="/api/s1/session"){if(sid)slice.remove(sid);res.setHeader("Set-Cookie",sliceCookie("",0));json(200,{deleted:true});return;}
-    if(req.method==="GET"&&req.url==="/api/s1/state"){json(200,slice.read(sid));return;}
-    if(req.method==="POST"&&req.url==="/api/s1/command"){
+   if(req.url?.startsWith("/api/s1/")||req.url?.startsWith("/api/sandbox/")){
+    const isSandbox=req.url.startsWith("/api/sandbox/"),prototype=isSandbox?sandbox:slice,base=isSandbox?"/api/sandbox":"/api/s1",cookieName=isSandbox?"ss_sandbox":"ss_s1";
+    if(!prototype){json(404,{error:"体验入口尚未启用"});return;}
+    const sid=req.headers.cookie?.match(new RegExp("(?:^|; )"+cookieName+"=([a-f0-9]{64})(?:;|$)"))?.[1]??"";
+    const sliceCookie=(value:string,maxAge:number)=>cookieName+"="+value+"; HttpOnly; SameSite=Strict; Path="+base+"; Max-Age="+maxAge+(secure?"; Secure":"");
+    if(req.method==="POST"&&req.url===base+"/session"){if(sid)prototype.remove(sid);const session=prototype.create();res.setHeader("Set-Cookie",sliceCookie(session.id,3600));json(201,session.state);return;}
+    if(req.method==="DELETE"&&req.url===base+"/session"){if(sid)prototype.remove(sid);res.setHeader("Set-Cookie",sliceCookie("",0));json(200,{deleted:true});return;}
+    if(req.method==="GET"&&req.url===base+"/state"){json(200,prototype.read(sid));return;}
+    if(req.method==="POST"&&req.url===base+"/command"){
      if(req.headers["content-type"]?.split(";")[0]?.trim()!=="application/json"){json(415,{error:"JSON required"});return;}
      const chunks:Buffer[]=[];let size=0;for await(const chunk of req){const buffer=Buffer.from(chunk);size+=buffer.length;if(size>8192){json(413,{error:"too large"});return;}chunks.push(buffer);}
-     json(200,slice.command(sid,JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)))));return;
+     json(200,prototype.command(sid,JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)))));return;
     }
     json(404,{error:"not found"});return;
    }
