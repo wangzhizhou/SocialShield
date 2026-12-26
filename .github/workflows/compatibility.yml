@@ -55,6 +55,7 @@ jobs:
           DAY2_BROWSER=webkit DAY2_OUTPUT=artifacts/webkit node tests/day2-browser.cjs
           V2_BROWSER=webkit V2_OUTPUT=artifacts/v2-webkit node tests/experience-v2-browser.cjs
           RPG_BROWSER=webkit RPG_OUTPUT=artifacts/rpg-webkit node tests/experience-rpg-browser.cjs
+          S1_BROWSER=webkit S1_OUTPUT=artifacts/s1-webkit node tests/experience-s1-browser.cjs
       - name: WebKit seven-day curriculum
         run: |
           SOCIALSHIELD_DEV_PORT=8788 node dist/src/server/local.js > /tmp/curriculum.log 2>&1 &
@@ -89,5 +90,12 @@ jobs:
         with:
           name: day2-rpg-webkit
           path: artifacts/rpg-webkit/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: s1-webkit
+          path: artifacts/s1-webkit/*.png
           if-no-files-found: warn
           retention-days: 14

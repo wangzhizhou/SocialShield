@@ -3,6 +3,7 @@ import React,{useEffect,useState,useRef} from "react";
 import {createRoot} from "react-dom/client";
 import "./style.css";
 import {ExperienceV2} from "./experience-v2.js";
+const S1Experience=React.lazy(()=>import("./experience-s1.js").then(m=>({default:m.S1Experience})));
 const RpgExperience=React.lazy(()=>import("./experience-rpg.js").then(m=>({default:m.RpgExperience})));
 const art=Object.fromEntries(Object.entries(import.meta.glob("./assets/*.webp",{eager:true,query:"?url",import:"default"})).map(([path,url])=>[path.split("/").pop(),url as string]));
 type Report={mock:boolean;totalScenes:number;submitted:number;skipped:number;notice:string;skills:{skill:string;label:string;baseline:string|null;final:string|null;status:string;validSamples:number;independentScenarios:number;unassessed:number;hinted:number;safetyMarked:number}[]};
@@ -60,4 +61,4 @@ return <main className={state?.scene?"in-scene":""}><header className="masthead"
 function scoreLabel(score:string|null){return score===null?"未提交或已跳过":score==="U"?"待复核 / 证据不足":score==="NA"?"无机会":score+"（候选）";}
 function AssessmentResults({results}:{results:NonNullable<View["assessmentResults"]>}){return <ul className="assessment-results">{results.map(r=><li key={r.skill}>{r.label}：{scoreLabel(r.score)}{r.safetyMarked?" · 需要安全复核":""}</li>)}</ul>;}
 function ReportView({report}:{report:Report}){return <section className="training-report" aria-label="七天训练报告"><h3>训练报告</h3><p>场景 {report.totalScenes} · 已提交 {report.submitted} · 已跳过 {report.skipped}</p>{report.skills.map(s=><article key={s.skill}><h3>{s.label}</h3><p>基线：{scoreLabel(s.baseline)}</p><p>结业：{scoreLabel(s.final)}</p><dl className="report-metrics">{[["有效独立样本",s.validSamples],["充分表现情景",s.independentScenarios],["待复核",s.unassessed],["使用提示",s.hinted],["安全标记",s.safetyMarked]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p>{s.status==="initial_independent"?"初步独立表现（候选）":"证据不足 / 继续练习"}</p></article>)}<p>{report.notice}</p></section>;}
-createRoot(document.getElementById("root")!).render(<App/>);
+createRoot(document.getElementById("root")!).render(location.hash==="#experience-s1"?<React.Suspense fallback={<main><p>正在加载场景…</p></main>}><S1Experience art={art}/></React.Suspense>:<App/>);
