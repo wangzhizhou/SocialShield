@@ -35,6 +35,10 @@ jobs:
           npx --no-install playwright install chromium
           node tests/day2-browser.cjs
           node tests/day2-ai-browser.cjs
+          node tests/experience-v2-browser.cjs
+          node tests/experience-rpg-browser.cjs
+          node tests/experience-s1-browser.cjs
+          node tests/social-sandbox-browser.cjs
       - name: Seven-day curriculum browser regression
         run: |
           SOCIALSHIELD_DEV_PORT=8788 node dist/src/server/local.js > /tmp/curriculum.log 2>&1 &
@@ -66,5 +70,37 @@ jobs:
         with:
           name: day2-ai-recovery
           path: artifacts/day2-ai/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload V2 visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: day2-experience-v2
+          path: artifacts/v2/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload RPG visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: day2-rpg-chromium
+          path: artifacts/rpg/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload S1 event visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: s1-chromium
+          path: artifacts/s1/*.png
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload social sandbox visual evidence
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: sandbox-chromium
+          path: artifacts/sandbox/*.png
           if-no-files-found: warn
           retention-days: 14
