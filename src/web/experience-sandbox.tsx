@@ -7,7 +7,7 @@ import "./experience-sandbox.css";
 const room=ROOMS.office;
 const coords:Record<Exclude<SandboxTarget,"manager">,{display:Point;approach:Point;icon:string;name:string}>={
  report:{display:{x:309,y:390},approach:{x:382,y:386},icon:"▤",name:"我的周报"},
- request:{display:{x:632,y:327},approach:{x:629,y:355},icon:"▱",name:"临时材料"},
+ request:{display:{x:632,y:327},approach:{x:555,y:358},icon:"▱",name:"临时材料"},
  inbox:{display:{x:315,y:456},approach:{x:382,y:456},icon:"▣",name:"接入待办"},
  workstation:{display:{x:318,y:519},approach:{x:382,y:517},icon:"▰",name:"工作台"},
  return:{display:{x:823,y:352},approach:{x:810,y:364},icon:"↩",name:"退回材料"},
@@ -50,12 +50,14 @@ function SandboxRoom({state,busy,error,art,interact,reset,remove}:{state:Sandbox
  const stage=useRef<HTMLDivElement>(null),world=useRef<HTMLDivElement>(null),map=useRef<HTMLImageElement>(null),workTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  const interactRef=useRef(interact);interactRef.current=interact;
  const stateRef=useRef(state);stateRef.current=state;
- const actor=state.managerVisit?{x:774,y:349}:room.npc,actorRef=useRef(actor);actorRef.current=actor;
+ const [actor,setActor]=useState<Point>(room.npc),actorRef=useRef(actor);actorRef.current=actor;
  const allowed=ready&&!state.ended&&!busy&&!working&&!pause&&!showLog&&!showMap&&!goalOpen;
  const allowedRef=useRef(allowed);allowedRef.current=allowed;
  const small=size.width<680;
  // Free exploration tracks the player, not a fixed conversational camera.
- const view=camera(size.width,size.height,pose.position,small);
+ const baseView=camera(size.width,size.height,pose.position,small);
+ const mobileScale=Math.max(.48,size.width/560),mobileWidth=WORLD.width*mobileScale,mobileHeight=WORLD.height*mobileScale;
+ const view=small?{scale:mobileScale,left:Math.max(size.width-mobileWidth,Math.min(0,size.width/2-(pose.position.x+30)*mobileScale)),top:Math.max(0,(size.height-mobileHeight)/2)}:baseView;
  const activeTarget=useRef(false),mapDestination=useRef<SandboxTarget|null>(null);
  const stop=()=>{route.current=[];keys.current.clear();intent.current=null;setTarget(null);};
  function arrive(id:SandboxTarget){
@@ -68,8 +70,8 @@ function SandboxRoom({state,busy,error,art,interact,reset,remove}:{state:Sandbox
  }
  function go(id:SandboxTarget,interactOnArrival=true){
   if(!allowedRef.current||activeTarget.current)return;
-  let approach=id==="manager"?(state.managerVisit?{x:746,y:368}:{x:770,y:352}):coords[id].approach;
-  if(id==="request"&&state.request==="accepted")approach={x:432,y:443};
+  let approach=id==="manager"?(state.managerVisit?{x:495,y:465}:{x:770,y:352}):coords[id].approach;
+  if(id==="request"&&state.request==="accepted")approach={x:505,y:429};
   if(id==="request"&&["returned","declined","reassigned","delivered"].includes(state.request))approach={x:810,y:364};
   const way=pathTo(pos.current,approach,room);
   if(distance(pos.current,approach)<20){stop();if(interactOnArrival)arrive(id);return;}
@@ -79,6 +81,14 @@ function SandboxRoom({state,busy,error,art,interact,reset,remove}:{state:Sandbox
  function directGo(id:SandboxTarget){mapDestination.current=id;setShowMap(false);/* navigation changes no request, time or topic */}
  useEffect(()=>{let active=true;Promise.all([preloadSprites(),map.current?.decode()]).then(()=>{if(active)setReady(true);}).catch(()=>{if(active)setAssetError(true);});return()=>{active=false;clearTimeout(workTimer.current);};},[]);
  useEffect(()=>{const observer=new ResizeObserver(()=>{if(stage.current)setSize({width:stage.current.clientWidth,height:stage.current.clientHeight});});if(stage.current)observer.observe(stage.current);return()=>observer.disconnect();},[]);
+ useEffect(()=>{
+  const target=state.managerVisit?{x:456,y:444}:room.npc;
+  if(distance(actorRef.current,target)<10)return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){setActor(target);return;}
+  const route=state.managerVisit?[{x:770,y:359},{x:535,y:359},target]:[{x:535,y:359},{x:770,y:359},target];
+  let i=0;setActor(route[i]);const timer=setInterval(()=>{i++;if(i<route.length)setActor(route[i]);else clearInterval(timer);},410);
+  return()=>clearInterval(timer);
+ },[state.managerVisit]);
  useEffect(()=>{setNpcFrame(state.npc?2:0);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;let i=0;const frames=state.npc?[2,3,2,1]:[0,1,3,0];const timer=setInterval(()=>{if(!document.hidden&&!pause)setNpcFrame(frames[++i%frames.length]);},1000);return()=>clearInterval(timer);},[state.revision,pause]);
  useEffect(()=>{if(state.npc||state.player){setSpeech(true);const timer=setTimeout(()=>setSpeech(false),9000);return()=>clearTimeout(timer);}},[state.revision]);
  useEffect(()=>{if(!allowed)stop();else if(mapDestination.current){const id=mapDestination.current;mapDestination.current=null;go(id,false);}},[allowed]);
@@ -107,11 +117,12 @@ function SandboxRoom({state,busy,error,art,interact,reset,remove}:{state:Sandbox
  function name(id:Exclude<SandboxTarget,"manager">){if(id==="request")return state.request==="accepted"?"我的纪要":state.request==="delivered"?"纪要已交付":["declined","returned","reassigned"].includes(state.request)?"主管安排":state.known?"会议纪要":"临时材料";if(id==="workstation")return state.selected==="report"?"处理周报":state.selected==="request"&&state.request==="accepted"?"处理纪要":"工作台";if(id==="return")return state.request==="accepted"?"交还纪要":"明确不接";if(id==="door")return state.leaveWarning?"确认离开":"出口";if(id==="agreement")return "确认接纪要 / 周报17:20";return coords[id].name;}
  const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
  const actorX=view.left+actor.x*view.scale,actorY=view.top+(actor.y-132)*view.scale,playerX=view.left+pose.position.x*view.scale,playerY=view.top+pose.position.y*view.scale;
- const nw=Math.min(300,size.width-28),pw=Math.min(260,size.width-28),npcLeft=clamp(actorX-nw*.7,14,size.width-nw-14),npcTop=clamp(actorY-75,12,size.height-128),playerLeft=clamp(playerX-pw*.5,14,size.width-pw-14),playerTop=clamp(playerY+15,100,size.height-114);
+ const nw=Math.min(300,size.width-28),pw=Math.min(260,size.width-28),npcLeft=clamp(actorX-nw*.7,14,size.width-nw-14),npcTop=clamp(actorY-75,small?110:12,size.height-128),playerLeft=clamp(playerX-pw*.5,14,size.width-pw-14),playerTop=clamp(playerY+15,100,size.height-145);
  const onMapShow=()=>{stop();setShowMap(!showMap);setShowLog(false);setGoalOpen(false);};
- return <main className="sb-shell rpg-shell" data-ended={state.ended}>
+ return <main className="sb-shell rpg-shell" data-ended={state.ended} data-revision={state.revision}>
   <header className="sb-top"><div><small>社会护盾 · 社交沙盘</small><strong>下班前的办公室</strong></div><div className="sb-time"><b>{state.clock}</b><small>17:30 晚约</small></div><div className="sb-controls"><button disabled={state.ended} onClick={onMapShow} aria-label="地图">地图</button><button onClick={()=>{stop();setShowLog(!showLog);setShowMap(false);setGoalOpen(false);}} aria-label="事件记录">记录</button><button onClick={()=>{stop();setPause(!pause);}} aria-label="暂停">Ⅱ</button></div></header>
   <section className="sb-stage" ref={stage} data-ready={ready} aria-label="可探索办公室">
+   {small&&<img className="sb-mobile-backdrop" src={art[room.map]} alt="" draggable={false}/>}
    <div className="rpg-world sb-world" ref={world} style={{width:WORLD.width,height:WORLD.height,transform:"translate("+view.left+"px,"+view.top+"px) scale("+view.scale+")"}} onPointerDown={ground}>
     <img className="rpg-map" ref={map} src={art[room.map]} alt="" draggable={false}/>
     <button className="rpg-npc sb-npc" data-object="manager" aria-label="陈岚" disabled={!allowed} style={{left:actor.x,top:actor.y,zIndex:Math.round(actor.y)}} onPointerDown={e=>e.stopPropagation()} onClick={()=>go("manager")}>
@@ -124,7 +135,7 @@ function SandboxRoom({state,busy,error,art,interact,reset,remove}:{state:Sandbox
     {items.map(([id,c])=>{const point=display(id),selected=state.selected===id;return <button key={id} data-object={id} className={"sb-object "+(selected?" selected ":"")+(target===id?" target ":"")+(id==="agreement"?" offer":"")} style={{left:point.x,top:point.y,zIndex:600}} aria-label={name(id)} aria-pressed={id==="report"||id==="request"?selected:undefined} disabled={!allowed} onPointerDown={e=>e.stopPropagation()} onClick={()=>go(id)}><i aria-hidden="true">{c.icon}</i><span>{name(id)}</span></button>})}
    </div>
    <div className="sb-goal"><small>你的安排</small><b>周报 · 35分钟 / {state.reportDue} 前</b><span data-testid="report-state">{state.reportResult}</span><span data-testid="request-state">临时材料 · {state.requestResult}</span>{state.requestFacts&&<span>{state.requestFacts.duration} / {state.requestFacts.deadline} 前</span>}</div>
-   {speech&&state.npc&&!state.ended&&<div className="sb-speech npc" style={{left:npcLeft,top:npcTop,width:nw,"--tail":clamp(actorX-npcLeft-7,12,nw-24)+"px"} as React.CSSProperties} aria-live="polite"><small>陈岚</small><p>{state.npc}</p></div>}
+   {speech&&state.npc&&!state.ended&&<div className="sb-speech npc" style={{left:npcLeft,top:npcTop,width:nw,"--tail":clamp(actorX-npcLeft-7,12,nw-24)+"px"} as React.CSSProperties} aria-live="polite"><small>陈岚{actorX<0||actorX>size.width?" · 远处":""}</small><p>{state.npc}</p></div>}
    {speech&&state.player&&!state.ended&&<div className="sb-speech player" style={{left:playerLeft,top:playerTop,width:pw,"--tail":clamp(playerX-playerLeft-7,12,pw-24)+"px"} as React.CSSProperties}><small>你</small><p>{state.player}</p></div>}
    {working&&<div className="sb-working" style={{left:clamp(playerX-52,8,size.width-116),top:clamp(playerY-50,8,size.height-60)}}>处理中…<i/></div>}
    <div className="sb-status" aria-live="polite"><span className="sb-held-label">{state.selected==="report"?"▤ 当前：周报":state.selected==="request"?"▱ 当前：临时材料":"空着手 · 点击文件选中"}</span><p>{error||notice||(target?"正在前往场景中的目标…":state.note)}</p></div>
